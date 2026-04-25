@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using MovieApp.API.Entities;
+using MovieApp.API.Models;
+
+namespace MovieApp.API.Repositories
+{
+    public class LoginRepository
+    {
+        private readonly CineFlixDbContext _dbContext;
+
+        public LoginRepository(CineFlixDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<User> Login(LoginModel _user)
+        {
+            var dbUser = await _dbContext.Users.FirstOrDefaultAsync(x => x.Email == _user.Email);
+            if (dbUser == null) 
+            {
+                throw new Exception("User doesnt exist");
+            }
+            if (_user.Password == dbUser.Password)
+            {
+                return dbUser;
+            }
+            return null;
+        }
+
+        public async Task Register(User _user)
+        {
+            var dbUser = await _dbContext.Users.FirstOrDefaultAsync(x => x.Email == _user.Email);
+            if (dbUser != null) 
+            {
+                throw new Exception("User with this email exists");
+            }
+
+            await _dbContext.Users.AddAsync(_user);
+            await _dbContext.SaveChangesAsync();
+        }
+
+
+    }
+}

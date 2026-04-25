@@ -1,0 +1,14 @@
+using MovieApp.API.Entities;
+
+namespace MovieApp.API.interfaces
+{
+    public interface IRatingRepository
+    {
+        Task<List<Rating>> GetByUserAsync(int userId);
+        Task<int> CountAsync();
+        Task WatchMovie(int userId, int movieId);
+        Task<Rating> GetWatchedMovie(int userId, int movieId);
+        Task RateMovie(int userId, int movieId, int score);
+        Task<double> GetMovieRating(int userId, int movieId);
+    }
+}

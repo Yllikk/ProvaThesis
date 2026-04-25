@@ -1,0 +1,11 @@
+namespace MovieApp.API.Models
+{
+    public class RateMovieDto
+    {
+        
+            public int UserId { get; set; }
+            public int MovieId { get; set; }
+            public int Score { get; set; }
+
+    }
+}

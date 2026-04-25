@@ -1,0 +1,3 @@
+        public List<string> Issues { get; set; } = new();
+    }
+}

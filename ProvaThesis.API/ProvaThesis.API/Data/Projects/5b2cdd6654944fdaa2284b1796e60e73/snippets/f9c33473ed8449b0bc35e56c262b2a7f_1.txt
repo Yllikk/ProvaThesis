@@ -1,0 +1,8 @@
+                throw new Exception("Invalid movieId");
+
+            return await _repo.GetMovieRating(userId,movieId);
+
+        }
+
+    }
+}

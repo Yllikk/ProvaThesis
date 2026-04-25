@@ -1,0 +1,51 @@
+using Microsoft.EntityFrameworkCore;
+using MovieApp.API.Entities;
+using MovieApp.API.interfaces;
+
+namespace MovieApp.API.Repositories
+{
+    public class RatingRepository : IRatingRepository
+    {
+        private readonly CineFlixDbContext _db;
+
+        public RatingRepository(CineFlixDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task<List<Rating>> GetByUserAsync(int userId)
+            => await _db.Ratings
+                .Include(r => r.Movie)
+                .Where(r => r.UserId == userId)
+                .ToListAsync();
+
+
+        public async Task<int> CountAsync()
+            => await _db.Ratings.CountAsync();
+
+        public async Task WatchMovie(int userId,int movieId)
+        {
+
+            await _db.Ratings.AddAsync(new Rating
+            {
+                MovieId = movieId,
+                Score = 3,
+                UserId = userId,
+                Timestamp = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task<Rating> GetWatchedMovie(int userId,int movieId)
+        {
+            var movie = await _db.Ratings.FirstOrDefaultAsync(r => r.MovieId == movieId && r.UserId == userId);
+
+            if (movie == null)
+                return null;
+
+            return movie;
+        }
+
+        public async Task RateMovie(int userId, int movieId, int score)
+        {

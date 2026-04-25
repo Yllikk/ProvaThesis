@@ -1,0 +1,43 @@
+
+using Microsoft.EntityFrameworkCore;
+//using MovieApp.API.content_based;
+using MovieApp.API.Entities;
+using MovieApp.API.interfaces;
+using MovieApp.API.Repositories;
+using MovieApp.API.Services;
+using PasswordChecker.App;
+using RecommendationTrainingService = MovieApp.API.Services.RecommendationTrainingService;
+
+namespace MovieApp.API
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+
+            builder.Services.AddDbContext<CineFlixDbContext>(options =>
+            {
+
+                options.UseSqlServer(builder.Configuration.GetConnectionString("dbContext"),
+                provideroptions => provideroptions.EnableRetryOnFailure());
+
+            });
+            
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowFrontend",
+                    policy => policy
+                        .WithOrigins("http://localhost:4200")  
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
+            });
+
+            builder.Services.AddScoped<LoginRepository>();
+            builder.Services.AddScoped<LoginService>();
+            builder.Services.AddScoped<MovieService>();
+            builder.Services.AddScoped<MovieRepository>();
+            builder.Services.AddScoped<PasswordGenerator>();
+            builder.Services.AddScoped<UserRepository>();

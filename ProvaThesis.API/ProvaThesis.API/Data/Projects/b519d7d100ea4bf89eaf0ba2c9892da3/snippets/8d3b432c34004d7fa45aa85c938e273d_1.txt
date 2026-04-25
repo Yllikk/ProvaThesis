@@ -1,0 +1,35 @@
+            var rating = await _db.Ratings.FirstOrDefaultAsync(r => r.MovieId == movieId && r.UserId == userId);
+            if (rating != null)
+            {
+                
+                rating.Score = score;
+            }
+            else
+            {
+                
+                await _db.Ratings.AddAsync(new Rating
+                {
+                    MovieId = movieId,
+                    UserId = userId,
+                    Score = score,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task<double> GetMovieRating(int userId, int movieId)
+        {
+            var rating = await _db.Ratings.FirstOrDefaultAsync(r=> r.UserId == userId && r.MovieId == movieId);
+            if(rating == null)
+            {
+                return 0;
+            }
+            return rating.Score;
+
+        }
+
+
+    }
+}

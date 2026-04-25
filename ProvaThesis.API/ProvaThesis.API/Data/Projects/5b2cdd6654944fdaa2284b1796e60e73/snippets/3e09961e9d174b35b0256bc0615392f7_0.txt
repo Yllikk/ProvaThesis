@@ -1,0 +1,29 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+namespace MovieApp.API.Entities;
+
+public partial class Rating
+{
+    [Key]
+    public int Id { get; set; }
+
+    public int UserId { get; set; }
+
+    public int MovieId { get; set; }
+
+    public double Score { get; set; }
+
+    public DateTime Timestamp { get; set; }
+
+    [ForeignKey("MovieId")]
+    [InverseProperty("Ratings")]
+    public virtual Movie Movie { get; set; } = null!;
+
+    [ForeignKey("UserId")]
+    [InverseProperty("Ratings")]
+    public virtual User User { get; set; } = null!;
+}

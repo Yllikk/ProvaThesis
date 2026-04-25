@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using MovieApp.API.Services;
+
+namespace MovieApp.API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class HybridController : ControllerBase
+    {
+
+        private readonly HybridRecommendationService _service;
+        private readonly RecommendationTrainingService _training;
+
+        public HybridController(HybridRecommendationService service, RecommendationTrainingService training)
+        {
+            _service = service;
+            _training = training;
+        }
+
+        [HttpPost]
+        [Route("Train")]
+        public async Task<IActionResult> Train()
+        {
+            await _training.TrainAsync();
+            return Ok("Recommendation model trained successfully");
+        }
+
+        [HttpGet]
+        [Route("TestHybrid")]
+        public async Task<IActionResult> Get([FromQuery]int userId)
+        {
+            var movies = await _service.RecommendAsync(userId);
+            return Ok(movies);
+        }
+
+
+    }
+}

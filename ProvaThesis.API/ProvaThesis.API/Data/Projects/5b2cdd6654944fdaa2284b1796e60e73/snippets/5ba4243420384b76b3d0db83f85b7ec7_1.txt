@@ -1,0 +1,16 @@
+                    return (movie: m, score: hybridScore);
+                })
+                .OrderByDescending(x => x.score)
+                .Take(topN)
+                .Select(x => x.movie)
+                .ToList();
+        }
+
+        private static float NormalizeMlScore(float mlScore)
+        {
+            return Math.Clamp((mlScore - 1f) / 4f, 0f, 1f);
+        }
+
+
+    }
+}

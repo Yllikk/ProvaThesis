@@ -1,0 +1,42 @@
+            builder.Services.AddScoped<UserService>();
+            builder.Services.AddScoped<RatingService>();
+            builder.Services.AddScoped<IContentRecommendationService,ContentRecommendationService>();
+            builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+            builder.Services.AddScoped<IRatingRepository, RatingRepository>();
+            
+
+
+            builder.Services.AddSingleton<MLRecommendationService>();
+            builder.Services.AddScoped<RecommendationTrainingService>();
+            builder.Services.AddScoped<HybridRecommendationService>();
+            
+
+            builder.Services.AddControllers();
+
+            builder.Services.AddEndpointsApiExplorer(); 
+            builder.Services.AddSwaggerGen();
+
+            builder.Services.AddOpenApi();
+
+            var app = builder.Build();
+
+            
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+                app.UseSwagger();        
+                app.UseSwaggerUI();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthorization();
+
+            app.UseCors("AllowFrontend");
+
+            app.MapControllers();
+
+            app.Run();
+        }
+    }
+}

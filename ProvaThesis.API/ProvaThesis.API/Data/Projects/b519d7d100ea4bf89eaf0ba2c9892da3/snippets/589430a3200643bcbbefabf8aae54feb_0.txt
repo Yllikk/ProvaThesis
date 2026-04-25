@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MovieApp.API.Models
+{
+    public class UserModel
+    {
+        public int Id { get; set; }
+        public string Emri { get; set; } = null!;
+        public string Mbiemri { get; set; } = null!;
+    }
+}

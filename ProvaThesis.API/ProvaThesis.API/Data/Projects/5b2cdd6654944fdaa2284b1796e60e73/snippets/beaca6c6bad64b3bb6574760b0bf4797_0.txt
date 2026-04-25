@@ -1,0 +1,46 @@
+using MovieApp.API.Entities;
+using MovieApp.API.Models;
+using MovieApp.API.Repositories;
+
+namespace MovieApp.API.Services
+{
+    public class LoginService
+    {
+        private readonly LoginRepository loginRepository;
+        public LoginService(LoginRepository loginRepository) 
+        {
+            this.loginRepository = loginRepository;
+        }
+
+        public async Task<User> Login(LoginModel _user)
+        {
+            if(_user == null)
+            {
+                throw new Exception("Invalid data");
+            }
+            return await loginRepository.Login(_user);
+        }
+
+        public async Task Register(UserRegisterModel _userModel)
+        {
+            if(_userModel == null)
+            {
+                throw new Exception("Please fill the fields");
+            }
+
+            User _user = new User()
+            {
+                Emri = _userModel.Name,
+                Mbiemri = _userModel.Surname,
+                Email = _userModel.Email,
+                Password = _userModel.Password,
+                DataELindjes = _userModel.Birthday,
+                CreatedAt = DateTime.Now,
+            };
+
+            await loginRepository.Register(_user);
+
+        }
+
+    }
+}

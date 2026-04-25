@@ -1,0 +1,39 @@
+using MovieApp.API.Entities;
+using MovieApp.API.Repositories;
+
+namespace MovieApp.API.Services
+{
+    public class MovieService
+    {
+        private readonly MovieRepository repository;
+
+        public MovieService(MovieRepository repository)
+        {
+            this.repository = repository;
+        }
+
+
+        public async Task<List<Movie>> GetAllMovies()
+        {
+            var data = await repository.GetAllAsync();
+            if (data == null) return null;
+            return data;
+        }
+
+        public async Task<Movie> GetMovieById(int id)
+        {
+            var data = await repository.GetMovieById(id);
+            if (data == null) return null;
+            return data;
+        }
+
+        public async Task<List<Movie>> SearchMovies(string search)
+        {
+            if (search == null)
+                throw new Exception("Search is null");
+
+            return await repository.SearchMovies(search);
+        }
+
+    }
+}

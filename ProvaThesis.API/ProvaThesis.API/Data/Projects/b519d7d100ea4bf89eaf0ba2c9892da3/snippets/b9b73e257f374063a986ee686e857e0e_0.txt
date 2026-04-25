@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using MovieApp.API.Entities;
+using MovieApp.API.interfaces;
+
+namespace MovieApp.API.Repositories
+{
+    public class MovieRepository : IMovieRepository
+    {
+
+        private readonly CineFlixDbContext _db;
+
+        public MovieRepository(CineFlixDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task<List<Movie>> GetAllAsync()
+            => await _db.Movies.ToListAsync();
+
+        public async Task<List<Movie>> GetUnwatchedAsync(int userId)
+        {
+            var watchedIds = await _db.Ratings
+                .Where(r => r.UserId == userId)
+                .Select(r => r.MovieId)
+                .ToListAsync();
+
+            return await _db.Movies
+                .Where(m => !watchedIds.Contains(m.Id))
+                .ToListAsync();
+        }
+
+        public async Task<Movie> GetMovieById(int id)
+        {
+            return await _db.Movies.FindAsync(id);
+        }
+
+        public async Task<List<Movie>> SearchMovies(string search)
+        {
+            return await _db.Movies
+                .Where(m =>
+                    m.Title.Contains(search) ||
+                    m.Genre.Contains(search))
+                .ToListAsync();
+        }
+
+    }
+}

@@ -1,0 +1,51 @@
+                errors.Add("Password contains repeated or predictable characters.");
+                score -= 3;
+            }
+
+
+            if (!string.IsNullOrWhiteSpace(name) && lower.Contains(name.ToLower()))
+            {
+                errors.Add("Password contains your first name.");
+                score -= 2;
+            }
+
+            if (!string.IsNullOrWhiteSpace(surname) && lower.Contains(surname.ToLower()))
+            {
+                errors.Add("Password contains your surname.");
+                score -= 2;
+            }
+
+            string year = birthDate.Year.ToString();
+            if (lower.Contains(year))
+            {
+                errors.Add("Password contains your birth year.");
+                score -= 2;
+            }
+
+
+            score = Math.Clamp(score, 1, 5);
+
+            return new PasswordCheckResult
+            {
+                Strength = score,
+                Label = GetLabel(score),
+                Issues = errors
+            };
+        }
+
+        private static string GetLabel(int score) => score switch
+        {
+            1 => "Weak",
+            2 => "Fair",
+            3 => "Good",
+            4 => "Strong",
+            5 => "Very Strong",
+            _ => "Unknown"
+        };
+
+    }
+
+    public class PasswordCheckResult
+    {
+        public int Strength { get; set; }        
+        public string Label { get; set; } = "";

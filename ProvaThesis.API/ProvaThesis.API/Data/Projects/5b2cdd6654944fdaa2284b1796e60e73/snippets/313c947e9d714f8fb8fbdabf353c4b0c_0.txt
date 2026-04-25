@@ -1,0 +1,19 @@
+using Microsoft.ML.Data;
+
+namespace MovieApp.API.Models
+{
+    public class RatingData
+    {
+        [KeyType(count: 1000)]
+        public uint UserId { get; set; }
+        [KeyType(count: 1000)]
+        public uint MovieId { get; set; }
+        public float Label { get; set; }
+    }
+
+    public class RatingPrediction
+    {
+        public float Score { get; set; }
+    }
+
+}

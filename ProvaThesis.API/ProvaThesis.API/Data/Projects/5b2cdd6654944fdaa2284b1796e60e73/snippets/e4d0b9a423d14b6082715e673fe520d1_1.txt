@@ -1,0 +1,21 @@
+            entity.HasKey(e => e.Id).HasName("PK__Ratings__3214EC07E910144A");
+
+            entity.Property(e => e.Timestamp).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Movie).WithMany(p => p.Ratings).HasConstraintName("FK_Ratings_Movies");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Ratings).HasConstraintName("FK_Ratings_Users");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Users__3213E83F6AAB0C36");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysdatetime())");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}

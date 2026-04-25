@@ -1,0 +1,48 @@
+using MovieApp.API.Entities;
+using MovieApp.API.interfaces;
+
+namespace MovieApp.API.Services
+{
+    public class ContentRecommendationService : IContentRecommendationService
+    {
+        private readonly IRatingRepository _ratings;
+
+     public ContentRecommendationService(IRatingRepository ratings)
+       {
+        _ratings = ratings;
+       }
+        
+    public Dictionary<string, float> BuildUserGenreProfile(int userId)
+    {
+        var ratings = _ratings.GetByUserAsync(userId).Result;
+
+        var profile = new Dictionary<string, float>();
+
+        foreach (var r in ratings)
+        {
+            var genres = r.Movie.Genre
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(g => g.Trim().ToLower());
+
+            float perGenre = (float)r.Score / genres.Count();
+
+            foreach (var g in genres)
+            {
+                profile[g] = profile.GetValueOrDefault(g) + perGenre;
+            }
+        }
+
+        float total = profile.Values.Sum();
+        return total == 0
+            ? profile
+            : profile.ToDictionary(k => k.Key, v => v.Value / total);
+    }
+
+    public float ScoreMovie(Movie movie, Dictionary<string, float> profile)
+    {
+        var genres = movie.Genre
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(g => g.Trim().ToLower());
+
+        float score = genres
+            .Where(profile.ContainsKey)

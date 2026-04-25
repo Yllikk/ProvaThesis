@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace PasswordChecker.App
+{
+    public static class PatternChecker
+    {
+        private static readonly string[] Sequences =
+        {
+              "1234567890",
+              "0987654321",
+              "0123456789",
+              "9876543210",
+              "qwertyuiop",
+              "poiuytrewq",
+              "asdfghjkl",
+              "lkjhgfdsa",
+              "zxcvbnm",
+              "mnbvcxz",
+              "qwerty",
+              "asdfgh",
+              "zxcvbn",
+              "qazwsxedc",
+              "qazxswedc",
+              "1qaz2wsx",
+              "2wsx3edc",
+              "12121212",
+              "23232323",
+              "45454545",
+              "147258369",
+              "963852741",
+              "abcdefghijklmnopqrstuvwxyz",
+              "zyxwvutsrqponmlkjihgfedcba"
+        };
+
+        public static bool ContainsSequence(string input)
+        {
+            string lower = input.ToLower();
+
+            foreach (var seq in Sequences)
+            {
+                for (int i = 0; i < seq.Length - 3; i++)
+                {
+                    var part = seq.Substring(i, 4); 
+                    if (lower.Contains(part))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+
+        public static bool HasRepeatedCharacters(string password)
+        {

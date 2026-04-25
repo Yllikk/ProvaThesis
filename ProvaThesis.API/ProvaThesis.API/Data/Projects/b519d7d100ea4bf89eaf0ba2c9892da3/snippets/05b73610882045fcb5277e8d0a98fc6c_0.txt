@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace PasswordChecker.App
+{
+    public static class PasswordValidator
+    {
+        public static PasswordCheckResult Check(string password,
+          string name,
+          string surname,
+          DateTime birthDate)
+        {
+            var errors = new List<string>();
+            int score = 5;
+            string lower = password.ToLower();
+
+            
+            if (password.Length < 12)
+            {
+                errors.Add("Password must be at least 12 characters long.");
+                score -= 4;
+            }
+            else if (password.Length < 16) { score -= 1; }
+
+
+            
+            if (WeakPasswords.Common.Contains(lower))
+            {
+                errors.Add("Password is commonly used and therefore weak.");
+                score -= 3;
+            }
+                
+
+            
+            if (BreachChecker.IsBreached(lower))
+            {
+                errors.Add("Password appears in breached databases.");
+                score -= 3;
+            }
+
+
+            
+            if (PatternChecker.ContainsSequence(password))
+            {
+                errors.Add("Password contains keyboard sequences (e.g., qwerty, 1234).");
+                score -= 2;
+            }
+
+
+            
+            if (password.Distinct().Count() <= 2)
+            {

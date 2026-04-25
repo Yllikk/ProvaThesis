@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.ML;
+using Microsoft.ML.Trainers;
+using MovieApp.API.Entities;
+using MovieApp.API.Models;
+
+namespace MovieApp.API.Services
+{
+    public class RecommendationTrainingService
+    {
+        private readonly CineFlixDbContext _db;
+        private readonly MLContext _ml = new();
+
+        public RecommendationTrainingService(CineFlixDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task TrainAsync()
+        {
+            var data = await _db.Ratings
+                .Select(r => new RatingData
+                {
+                    UserId = (uint)(r.UserId),
+                    MovieId = (uint)(r.MovieId),
+                    Label = (float)r.Score
+                })
+                .ToListAsync();
+
+            if (data.Count < 5)
+                throw new InvalidOperationException("Not enough data to train model");
+
+            var view = _ml.Data.LoadFromEnumerable(data);
+
+            var options = new MatrixFactorizationTrainer.Options
+            {
+                MatrixColumnIndexColumnName = nameof(RatingData.UserId),
+                MatrixRowIndexColumnName = nameof(RatingData.MovieId),
+                LabelColumnName = nameof(RatingData.Label),
+                NumberOfIterations = 20,
+                ApproximationRank = 100
+            };
+
+            var pipeline = _ml.Recommendation().Trainers.MatrixFactorization(options);

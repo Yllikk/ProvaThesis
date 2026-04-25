@@ -1,0 +1,10 @@
+using MovieApp.API.Entities;
+
+namespace MovieApp.API.interfaces
+{
+    public interface IContentRecommendationService
+    {
+        Dictionary<string, float> BuildUserGenreProfile(int userId);
+        float ScoreMovie(Movie movie, Dictionary<string, float> profile);
+    }
+}
