@@ -1,9 +1,0 @@
-            return password.Distinct().Count() <= 2;
-        }
-
-
-
-    }
-}
-
-

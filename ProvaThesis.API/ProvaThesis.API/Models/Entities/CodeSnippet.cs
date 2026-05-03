@@ -8,4 +8,9 @@ public sealed class CodeSnippet
 
     public string Content { get; set; } = string.Empty;
     public int ChunkIndex { get; set; }
+
+    /// <summary>Optional: used for on-disk snippet layout (one file per class).</summary>
+    public string? SnippetClassName { get; set; }
+
+    public string? SnippetModuleName { get; set; }
 }

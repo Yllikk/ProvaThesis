@@ -99,5 +99,41 @@
         "StatusCode": 200
       }
     ]
+  },
+  {
+    "ContainingType": "ProvaThesis.API.Controllers.ReviewController",
+    "Method": "ReviewProject",
+    "RelativePath": "api/review/{projectName}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "projectName",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "ProvaThesis.API.Models.Reviews.ProjectFinalReview",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 404
+      },
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 500
+      }
+    ]
   }
 ]

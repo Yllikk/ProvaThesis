@@ -43,6 +43,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         {
             e.HasKey(s => s.Id);
             e.Property(s => s.Content).IsRequired();
+            e.Property(s => s.SnippetClassName).HasMaxLength(256);
+            e.Property(s => s.SnippetModuleName).HasMaxLength(256);
             e.HasIndex(s => new { s.FileId, s.ChunkIndex });
         });
     }

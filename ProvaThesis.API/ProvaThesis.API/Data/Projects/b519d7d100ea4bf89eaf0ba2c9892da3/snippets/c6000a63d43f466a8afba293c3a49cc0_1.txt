@@ -1,9 +1,0 @@
-            var model = pipeline.Fit(view);
-
-            var modelPath = Path.Combine(AppContext.BaseDirectory, "model.zip");
-            _ml.Model.Save(model, view.Schema, modelPath);
-
-            
-        }
-    }
-}

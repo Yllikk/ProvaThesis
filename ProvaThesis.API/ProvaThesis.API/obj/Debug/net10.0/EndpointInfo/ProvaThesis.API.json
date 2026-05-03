@@ -200,10 +200,70 @@
           }
         }
       }
+    },
+    "/api/review/{projectName}": {
+      "post": {
+        "tags": [
+          "Review"
+        ],
+        "parameters": [
+          {
+            "name": "projectName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectFinalReview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ArchitectureAnalysis": {
+        "type": "object",
+        "properties": {
+          "layering": {
+            "type": "string",
+            "nullable": true
+          },
+          "separationOfConcerns": {
+            "type": "string",
+            "nullable": true
+          },
+          "coupling": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ChunkingStrategy": {
         "enum": [
           0,
@@ -264,6 +324,121 @@
         },
         "additionalProperties": false
       },
+      "ModuleReview": {
+        "type": "object",
+        "properties": {
+          "moduleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isAnalyzable": {
+            "type": "boolean"
+          },
+          "notAnalyzableReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "architectureDeductions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "securityDeductions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "codeQualityDeductions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "bestPracticesDeductions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "architectureScore": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "securityScore": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "codeQualityScore": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "bestPracticesScore": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "goodPractices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "badPractices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "architectureAnalysis": {
+            "$ref": "#/components/schemas/ArchitectureAnalysis"
+          },
+          "securityIssues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "performanceIssues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "structureRating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overallRating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -290,6 +465,27 @@
           }
         },
         "additionalProperties": { }
+      },
+      "ProjectFinalReview": {
+        "type": "object",
+        "properties": {
+          "projectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "overallScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModuleReview"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "ProjectUploadResponse": {
         "type": "object",
@@ -326,6 +522,9 @@
   "tags": [
     {
       "name": "Projects"
+    },
+    {
+      "name": "Review"
     }
   ]
 }
