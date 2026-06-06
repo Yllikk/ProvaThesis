@@ -1,0 +1,46 @@
+<div class="card card-static analysis-card">
+  <div class="card-body">
+    <div class="analysis-header">
+      <div class="analysis-icon">AI</div>
+      <div class="analysis-heading">
+        <h3 class="analysis-title">{{ analysis.projectName }}</h3>
+        <p class="analysis-date">
+          Completed {{ formatDate(analysis.analyzedAt) }} · {{ analysis.modules.length }} modules analyzed
+        </p>
+      </div>
+      <div class="overall-score" [style.--score]="analysis.overallScore">
+        <div class="overall-score-inner">
+          <span class="overall-value">{{ analysis.overallScore }}</span>
+          <span class="overall-label">Overall</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scores-row">
+      <app-score-card label="Architecture" [score]="dimensionScores.architecture" icon="A" color="blue" />
+      <app-score-card label="Security" [score]="dimensionScores.security" icon="S" color="green" />
+      <app-score-card label="Code quality" [score]="dimensionScores.codeQuality" icon="Q" color="orange" />
+      <app-score-card label="Best practices" [score]="dimensionScores.bestPractices" icon="P" color="purple" />
+    </div>
+
+    @if (allRecommendations.length > 0) {
+      <div class="project-recommendations">
+        <h4 class="modules-heading">Top recommendations</h4>
+        <ul class="recommendation-list">
+          @for (item of allRecommendations; track item) {
+            <li><span class="bullet"></span>{{ item }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="modules-section">
+      <h4 class="modules-heading">Modules ({{ analysis.modules.length }})</h4>
+      <div class="modules-list">
+        @for (mod of analysis.modules; track mod.moduleName) {
+          <app-module-card [module]="mod" />
+        }
+      </div>
+    </div>
+  </div>
+</div>

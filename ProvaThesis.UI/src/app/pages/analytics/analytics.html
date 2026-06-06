@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h1 class="page-title">Analytics</h1>
+  <p class="page-subtitle">Overview of your reviews and scores.</p>
+</div>
+
+<div class="analytics-metrics">
+  <div class="metric-pill">
+    <span class="metric-pill-label">Projects</span>
+    <span class="metric-pill-value">{{ analytics.totalProjects }}</span>
+  </div>
+  <div class="metric-pill">
+    <span class="metric-pill-label">Analyzed</span>
+    <span class="metric-pill-value">{{ analytics.analysesCompleted }}</span>
+  </div>
+  <div class="metric-pill">
+    <span class="metric-pill-label">Average score</span>
+    <span class="metric-pill-value">{{ analytics.averageScore }}%</span>
+  </div>
+  <div class="metric-pill metric-pill-accent">
+    <span class="metric-pill-label">Completion</span>
+    <span class="metric-pill-value">{{ completionRate }}%</span>
+  </div>
+</div>
+
+<div class="analytics-grid">
+  <div class="card card-static chart-card">
+    <div class="card-body">
+      <h2 class="section-title">Score trend</h2>
+      <div class="chart-placeholder">
+        @for (bar of chartBars; track bar.label) {
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" [style.height.px]="bar.height"></div>
+            <span class="chart-bar-label">{{ bar.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-static">
+    <div class="card-body">
+      <h2 class="section-title">Recent activity</h2>
+      <table class="activity-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Project</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of analytics.recentActivity; track item.date + item.project) {
+            <tr>
+              <td>{{ item.action }}</td>
+              <td>{{ item.project }}</td>
+              <td>{{ item.date }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

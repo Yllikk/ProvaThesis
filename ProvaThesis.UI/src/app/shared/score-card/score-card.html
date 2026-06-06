@@ -1,0 +1,12 @@
+<div class="card card-static score-card" [class]="color">
+  <div class="card-body">
+    <div class="score-header">
+      <span class="score-label">{{ label }}</span>
+      <div class="score-icon-wrap">{{ icon }}</div>
+    </div>
+    <div class="score-value">{{ score }}<span style="font-size:1rem;color:var(--text-muted);font-weight:500">%</span></div>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="score"></div>
+    </div>
+  </div>
+</div>

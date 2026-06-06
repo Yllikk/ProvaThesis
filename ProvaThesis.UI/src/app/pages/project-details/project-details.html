@@ -1,0 +1,67 @@
+@if (!project) {
+  <div class="card card-static">
+    <div class="not-found">
+      <h2>Project not found</h2>
+      <p>It may have been removed.</p>
+      <a routerLink="/projects" class="btn btn-primary">Back to projects</a>
+    </div>
+  </div>
+} @else {
+  <a routerLink="/projects" class="back-link">← Projects</a>
+
+  <header class="detail-top">
+    <div>
+      <div class="detail-badges">
+        @if (project.language) {
+          <span class="badge badge-muted">{{ project.language }}</span>
+        }
+        <span class="badge" [class.badge-success]="isAnalyzed()" [class.badge-warning]="!isAnalyzed()">
+          {{ project.status }}
+        </span>
+      </div>
+      <h1 class="page-title">{{ project.projectName }}</h1>
+      <p class="page-subtitle">{{ project.description }}</p>
+      <p class="detail-meta">Created {{ formatDate(project.createdAt) }} · Last analyzed {{ formatDate(project.lastAnalyzedAt) }}</p>
+    </div>
+    <div class="detail-actions">
+      <a [routerLink]="['/projects', project.id, 'edit']" class="btn btn-secondary">Edit</a>
+      <button type="button" class="btn btn-accent" (click)="runAnalysis()" [disabled]="isAnalyzing">
+        {{ isAnalyzing ? 'Analyzing…' : 'Run AI analysis' }}
+      </button>
+    </div>
+  </header>
+
+  @if (project.files.length > 0) {
+    <section class="files-panel card card-static">
+      <div class="card-body">
+        <h2 class="section-title">Uploaded files · {{ project.files.length }}</h2>
+        <div class="file-list file-list-tall">
+          @for (file of project.files; track file.name + file.size) {
+            <div class="file-row">
+              <span class="file-row-name" [title]="file.name">{{ file.name }}</span>
+              <span class="file-row-size">{{ formatSize(file.size) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="detail-analysis">
+    @if (isAnalyzing) {
+      <div class="card card-static">
+        <div class="analyzing">
+          <div class="spinner"></div>
+          <p>Running AI analysis on {{ project.files.length }} files…</p>
+        </div>
+      </div>
+    } @else if (analysis) {
+      <app-analysis-card [analysis]="analysis" />
+    } @else {
+      <div class="card card-static analysis-placeholder">
+        <p>Run AI analysis to get architecture, security, and code quality scores for this project.</p>
+        <button type="button" class="btn btn-accent" (click)="runAnalysis()">Start analysis</button>
+      </div>
+    }
+  </section>
+}

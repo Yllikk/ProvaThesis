@@ -1,0 +1,37 @@
+<div class="card card-interactive project-card" (click)="viewProject()">
+  <div class="card-body">
+    <div class="card-top">
+      <div class="project-icon">{{ project.language?.charAt(0) ?? '?' }}</div>
+      @if (project.status === 'Analyzed') {
+        <span class="badge badge-success">Analyzed</span>
+      } @else {
+        <span class="badge badge-muted">{{ project.status }}</span>
+      }
+    </div>
+
+    <h3 class="project-name">{{ project.projectName }}</h3>
+    <p class="project-desc">{{ project.description }}</p>
+
+    <div class="card-meta">
+      <span>{{ project.language }}</span>
+      <span class="meta-dot">·</span>
+      <span>{{ project.files.length }} files</span>
+      <span class="meta-dot">·</span>
+      <span>{{ (project.lastAnalyzedAt ?? project.createdAt).split('T')[0] }}</span>
+    </div>
+
+    @if (showActions) {
+      <div class="card-actions" (click)="$event.stopPropagation()">
+        <button type="button" class="action-btn" (click)="editProject()">Edit</button>
+        <button type="button" class="action-btn danger" (click)="deleteProject()">Delete</button>
+      </div>
+    } @else {
+      <div class="card-footer-row">
+        <span class="badge badge-muted">View details</span>
+        <span class="card-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    }
+  </div>
+</div>

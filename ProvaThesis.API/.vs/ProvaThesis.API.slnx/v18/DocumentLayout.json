@@ -1,25 +1,25 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\",
+  "WorkspaceRootPath": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\ylli\\documents\\github\\provathesis\\provathesis.api\\provathesis.api\\services\\promptbuilderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\promptbuilderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\ylli\\documents\\github\\provathesis\\provathesis.api\\provathesis.api\\services\\classsnippetextractor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\classsnippetextractor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\ylli\\documents\\github\\provathesis\\provathesis.api\\provathesis.api\\services\\aireviewservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\aireviewservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\ylli\\documents\\github\\provathesis\\provathesis.api\\provathesis.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\yll\\desktop\\socialmediadesign\\provathesis\\provathesis.api\\provathesis.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\ylli\\documents\\github\\provathesis\\provathesis.api\\provathesis.api\\services\\archiveextractionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\yll\\desktop\\socialmediadesign\\provathesis\\provathesis.api\\provathesis.api\\services\\promptbuilderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\promptbuilderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\yll\\desktop\\socialmediadesign\\provathesis\\provathesis.api\\provathesis.api\\services\\classsnippetextractor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\classsnippetextractor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\yll\\desktop\\socialmediadesign\\provathesis\\provathesis.api\\provathesis.api\\services\\aireviewservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\aireviewservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|c:\\users\\yll\\desktop\\socialmediadesign\\provathesis\\provathesis.api\\provathesis.api\\services\\archiveextractionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{636EC9DE-0BD3-1277-1725-939A44330834}|ProvaThesis.API\\ProvaThesis.API.csproj|solutionrelative:provathesis.api\\services\\archiveextractionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -30,15 +30,15 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "PromptBuilderService.cs",
-              "DocumentMoniker": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\PromptBuilderService.cs",
+              "DocumentMoniker": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\PromptBuilderService.cs",
               "RelativeDocumentMoniker": "ProvaThesis.API\\Services\\PromptBuilderService.cs",
-              "ToolTip": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\PromptBuilderService.cs",
+              "ToolTip": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\PromptBuilderService.cs",
               "RelativeToolTip": "ProvaThesis.API\\Services\\PromptBuilderService.cs",
               "ViewState": "AgIAAHwAAAAAAAAAAAAAAKIAAAAEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
@@ -47,52 +47,49 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "ClassSnippetExtractor.cs",
-              "DocumentMoniker": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
+              "DocumentMoniker": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
               "RelativeDocumentMoniker": "ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
-              "ToolTip": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
+              "ToolTip": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
               "RelativeToolTip": "ProvaThesis.API\\Services\\ClassSnippetExtractor.cs",
               "ViewState": "AgIAAIYAAAAABAAAAIAUwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-03T17:34:53.724Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-05-03T17:34:53.724Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "AiReviewService.cs",
-              "DocumentMoniker": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\AiReviewService.cs",
+              "DocumentMoniker": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\AiReviewService.cs",
               "RelativeDocumentMoniker": "ProvaThesis.API\\Services\\AiReviewService.cs",
-              "ToolTip": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\AiReviewService.cs",
+              "ToolTip": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\AiReviewService.cs",
               "RelativeToolTip": "ProvaThesis.API\\Services\\AiReviewService.cs",
               "ViewState": "AgIAAKcBAAAA4P////8KwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-03T17:34:20.897Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-05-03T17:34:20.897Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
               "Title": "ArchiveExtractionService.cs",
-              "DocumentMoniker": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
+              "DocumentMoniker": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
               "RelativeDocumentMoniker": "ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
-              "ToolTip": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
+              "ToolTip": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
               "RelativeToolTip": "ProvaThesis.API\\Services\\ArchiveExtractionService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-25T11:32:54.626Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-25T11:32:54.626Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 0,
               "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Program.cs",
+              "DocumentMoniker": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Program.cs",
               "RelativeDocumentMoniker": "ProvaThesis.API\\Program.cs",
-              "ToolTip": "C:\\Users\\ylli\\Documents\\GitHub\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Program.cs",
+              "ToolTip": "C:\\Users\\yll\\Desktop\\SocialMediaDesign\\ProvaThesis\\ProvaThesis.API\\ProvaThesis.API\\Program.cs",
               "RelativeToolTip": "ProvaThesis.API\\Program.cs",
-              "ViewState": "AgIAACkAAABANDMzMzMrwEEAAAA+AAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-04-24T23:08:40.772Z",
               "EditorCaption": ""
