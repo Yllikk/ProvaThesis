@@ -25,10 +25,15 @@ public sealed class ReviewController(IProjectReviewService reviewService, ILogge
             var result = await reviewService.ReviewProjectAsync(projectName, cancellationToken);
             return Ok(result);
         }
-        catch (DirectoryNotFoundException ex)
+        catch (KeyNotFoundException ex)
         {
             logger.LogWarning(ex, "Project not found: {ProjectName}", projectName);
             return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            logger.LogWarning(ex, "Project not ready for review: {ProjectName}", projectName);
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
@@ -37,4 +42,3 @@ public sealed class ReviewController(IProjectReviewService reviewService, ILogge
         }
     }
 }
-

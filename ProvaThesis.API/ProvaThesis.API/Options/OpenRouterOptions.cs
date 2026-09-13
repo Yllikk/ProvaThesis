@@ -8,7 +8,7 @@ public sealed class OpenRouterOptions
 
     public string BaseUrl { get; set; } = "https://openrouter.ai/api/v1/";
 
-    public string Model { get; set; } = "meta-llama/llama-3-8b-instruct";
+    public string Model { get; set; } = "anthropic/claude-3.5-sonnet";
 
     public int TimeoutSeconds { get; set; } = 60;
 }

@@ -6,8 +6,12 @@ namespace ProvaThesis.API.Repositories;
 
 public sealed class ProjectRepository(ApplicationDbContext db) : IProjectRepository
 {
-    public Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+    public Task<Project?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
         db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    public Task<Project?> GetByProjectNameAsync(string projectName, CancellationToken cancellationToken = default) =>
+        db.Projects.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.ProjectName == projectName, cancellationToken);
 
     public async Task AddAsync(Project project, CancellationToken cancellationToken = default)
     {
@@ -17,21 +21,35 @@ public sealed class ProjectRepository(ApplicationDbContext db) : IProjectReposit
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         db.SaveChangesAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<CodeFile>> GetFilesByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProjectSnippet>> GetSnippetsByProjectIdAsync(int projectId,
+        CancellationToken cancellationToken = default)
     {
-        return await db.CodeFiles.AsNoTracking()
-            .Where(f => f.ProjectId == projectId)
-            .OrderBy(f => f.RelativePath)
+        return await db.ProjectSnippets.AsNoTracking()
+            .Where(s => s.ProjectId == projectId)
+            .OrderBy(s => s.ModuleName)
+            .ThenBy(s => s.FileGroupName)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<CodeSnippet>> GetSnippetsByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+    public async Task SaveAnalysisAsync(int projectId, int overallScore, string analysisJson, DateTime analyzedAt,
+        CancellationToken cancellationToken = default)
     {
-        return await db.CodeSnippets.AsNoTracking()
-            .Include(s => s.File)
-            .Where(s => s.File.ProjectId == projectId)
-            .OrderBy(s => s.File.RelativePath)
-            .ThenBy(s => s.ChunkIndex)
-            .ToListAsync(cancellationToken);
+        var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken);
+        if (project is null)
+        {
+            throw new KeyNotFoundException($"Project not found: {projectId}");
+        }
+
+        await db.ProjectAnalyses.AddAsync(new ProjectAnalysis
+        {
+            ProjectId = projectId,
+            OverallScore = overallScore,
+            AnalysisJson = analysisJson,
+            CreatedAt = analyzedAt
+        }, cancellationToken);
+
+        project.Status = "Analyzed";
+        project.LastAnalyzedAt = analyzedAt;
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

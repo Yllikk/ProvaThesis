@@ -1,23 +1,16 @@
 namespace ProvaThesis.API.Contracts;
 
 public sealed record ProjectUploadResponse(
-    Guid Id,
-    string Name,
-    DateTimeOffset UploadDate,
-    string ChunkingStrategy,
-    int FileCount,
+    int Id,
+    string ProjectName,
+    DateTime CreatedAt,
+    string? Language,
+    string Status,
     int SnippetCount);
 
-public sealed record CodeFileResponse(
-    Guid Id,
-    string FileName,
-    string FileType,
+public sealed record ProjectSnippetResponse(
+    int Id,
     string ModuleName,
-    string RelativePath);
-
-public sealed record CodeSnippetResponse(
-    Guid Id,
-    Guid FileId,
-    string FileName,
-    int ChunkIndex,
-    string Content);
+    string FileGroupName,
+    string SnippetContent,
+    DateTime CreatedAt);

@@ -1,18 +1,15 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using ProvaThesis.API.Models.Reviews;
-using ProvaThesis.API.Options;
+using ProvaThesis.API.Repositories;
 using ProvaThesis.API.Services.Abstractions;
 
 namespace ProvaThesis.API.Services;
 
 public sealed class ProjectReviewService(
-    IWebHostEnvironment environment,
-    IOptions<ProjectStorageOptions> storageOptions,
+    IProjectRepository projects,
     IPromptBuilderService promptBuilder,
     IAiReviewService aiReview,
-    IReviewStorageService storage,
     ILogger<ProjectReviewService> logger) : IProjectReviewService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -20,103 +17,70 @@ public sealed class ProjectReviewService(
         PropertyNameCaseInsensitive = true
     };
 
+    private static readonly JsonSerializerOptions SerializeOptions = new()
+    {
+        PropertyNamingPolicy = null
+    };
+
     public async Task<ProjectFinalReview> ReviewProjectAsync(string projectName, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
 
-        var options = storageOptions.Value;
-        var storageRoot = Path.GetFullPath(Path.Combine(environment.ContentRootPath, options.RootPath));
-
-        var snippetsProjectPath = Path.Combine(storageRoot, "Snippets", projectName);
-        if (!Directory.Exists(snippetsProjectPath))
+        var project = await projects.GetByProjectNameAsync(projectName, cancellationToken);
+        if (project is null)
         {
-            throw new DirectoryNotFoundException($"Project snippets folder not found: {snippetsProjectPath}");
+            throw new KeyNotFoundException($"Project not found: {projectName}");
         }
 
-        var moduleDirs = Directory.EnumerateDirectories(snippetsProjectPath, "*", SearchOption.TopDirectoryOnly)
-            .Where(d => !string.Equals(Path.GetFileName(d), "Structure", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(d => Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)
+        var snippets = await projects.GetSnippetsByProjectIdAsync(project.Id, cancellationToken);
+        if (snippets.Count == 0)
+        {
+            throw new InvalidOperationException($"Project {projectName} has no snippets to analyze.");
+        }
+
+        var projectStructure = ProjectUploadService.BuildProjectStructureFromSnippets(project.ProjectName, snippets);
+        var moduleGroups = snippets
+            .GroupBy(s => s.ModuleName, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         logger.LogInformation("Modules found for project {ProjectName}: {Modules}",
-            projectName, string.Join(", ", moduleDirs.Select(Path.GetFileName)));
+            projectName, string.Join(", ", moduleGroups.Select(g => g.Key)));
 
-        foreach (var moduleDir in moduleDirs)
+        var reviews = new List<ModuleReview>();
+
+        foreach (var moduleGroup in moduleGroups)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var moduleName = Path.GetFileName(moduleDir);
+            var moduleName = moduleGroup.Key;
             if (string.IsNullOrWhiteSpace(moduleName))
             {
                 continue;
             }
 
+            var moduleSnippets = moduleGroup.ToList();
+
             try
             {
-                var snippetFiles = Directory.EnumerateFiles(moduleDir, "*.txt", SearchOption.TopDirectoryOnly).ToList();
-                logger.LogInformation("Module {ModuleName}: {FileCount} snippet files.", moduleName, snippetFiles.Count);
+                logger.LogInformation("Module {ModuleName}: {SnippetCount} snippets.", moduleName, moduleSnippets.Count);
 
-                var prompt = promptBuilder.BuildModulePrompt(snippetsProjectPath, moduleName);
+                var prompt = promptBuilder.BuildModulePrompt(projectStructure, moduleName, moduleSnippets);
                 var aiJson = await aiReview.ReviewModuleAsync(prompt, cancellationToken);
 
                 if (!TryParseModuleReview(aiJson, moduleName, out var review))
                 {
                     logger.LogWarning("Invalid AI JSON for module {ModuleName}. Applying rule-based fallback engine and continuing.", moduleName);
-                    review = BuildRuleBasedFallbackReview(moduleName, moduleDir, "Invalid AI JSON response (see logs).");
+                    review = BuildRuleBasedFallbackReview(moduleName, moduleSnippets, "Invalid AI JSON response (see logs).");
                 }
 
-                await storage.SaveModuleReviewAsync(projectName, review, cancellationToken);
+                reviews.Add(review);
                 logger.LogInformation("AI review succeeded for module {ModuleName}.", moduleName);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to review module {ModuleName}. Saving controlled error review and continuing.", moduleName);
-                try
-                {
-                    var review = BuildRuleBasedFallbackReview(moduleName, moduleDir, ex.Message);
-                    await storage.SaveModuleReviewAsync(projectName, review, cancellationToken);
-                }
-                catch (Exception storageEx)
-                {
-                    logger.LogWarning(storageEx, "Failed to save controlled error review for module {ModuleName}.", moduleName);
-                }
-            }
-        }
-
-        // Final aggregation: read all saved module JSON files (excluding final_review.json)
-        var reviewsDir = Path.Combine(storageRoot, "Reviews", projectName);
-        var moduleJsonPaths = Directory.Exists(reviewsDir)
-            ? Directory.EnumerateFiles(reviewsDir, "*.json", SearchOption.TopDirectoryOnly)
-                .Where(p => !string.Equals(Path.GetFileName(p), "final_review.json", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase)
-                .ToList()
-            : [];
-
-        var reviews = new List<ModuleReview>();
-        foreach (var path in moduleJsonPaths)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            try
-            {
-                var json = await File.ReadAllTextAsync(path, cancellationToken);
-                var parsed = JsonSerializer.Deserialize<ModuleReview>(json, JsonOptions);
-                if (parsed is null)
-                {
-                    logger.LogWarning("Skipping unreadable module review file {Path}.", path);
-                    continue;
-                }
-
-                parsed.ModuleName = string.IsNullOrWhiteSpace(parsed.ModuleName)
-                    ? Path.GetFileNameWithoutExtension(path)
-                    : parsed.ModuleName;
-
-                NormalizeModuleReview(parsed, parsed.ModuleName, isFailureFallback: false);
-
-                reviews.Add(parsed);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed reading module review file {Path}. Skipping.", path);
+                reviews.Add(BuildRuleBasedFallbackReview(moduleName, moduleSnippets, ex.Message));
             }
         }
 
@@ -129,7 +93,13 @@ public sealed class ProjectReviewService(
             Modules = reviews
         };
 
-        await storage.SaveFinalReviewAsync(projectName, finalReview, cancellationToken);
+        var analysisJson = JsonSerializer.Serialize(finalReview, SerializeOptions);
+        var analyzedAt = DateTime.UtcNow;
+        await projects.SaveAnalysisAsync(project.Id, finalReview.OverallScore, analysisJson, analyzedAt, cancellationToken);
+
+        logger.LogInformation("Saved analysis for project {ProjectName} with overall score {OverallScore}",
+            projectName, finalReview.OverallScore);
+
         return finalReview;
     }
 
@@ -195,8 +165,6 @@ public sealed class ProjectReviewService(
             return 0;
         }
 
-        // Each unique deduction triggers -5, but we DO NOT default to 25 here.
-        // Deductions only apply when an AI explicitly provides them and we choose the deduction-based path.
         var uniqueCount = new HashSet<string>(deductionCodes.Where(s => !string.IsNullOrWhiteSpace(s)),
             StringComparer.OrdinalIgnoreCase).Count;
         return uniqueCount * 5;
@@ -220,7 +188,6 @@ public sealed class ProjectReviewService(
         review.CodeQualityDeductions ??= [];
         review.BestPracticesDeductions ??= [];
 
-        // If not analyzable, allow 0-score output (reserved case).
         if (!review.IsAnalyzable)
         {
             review.ArchitectureScore = 0;
@@ -242,7 +209,6 @@ public sealed class ProjectReviewService(
             return;
         }
 
-        // 1) If AI provided explicit scores, we apply them directly (after clamping).
         var hasAllAiScores =
             review.ArchitectureScore.HasValue &&
             review.SecurityScore.HasValue &&
@@ -256,7 +222,6 @@ public sealed class ProjectReviewService(
 
         if (hasAllAiScores)
         {
-            // Safe: hasAllAiScores guarantees HasValue.
             arch = ClampSubScore(review.ArchitectureScore ?? 0);
             sec = ClampSubScore(review.SecurityScore ?? 0);
             qual = ClampSubScore(review.CodeQualityScore ?? 0);
@@ -264,8 +229,6 @@ public sealed class ProjectReviewService(
         }
         else
         {
-            // 2) If scores are missing but deductions exist, use deduction-based scoring:
-            // start 25 and deduct 5 per unique triggered rule.
             var hasAnyDeductions =
                 review.ArchitectureDeductions.Count > 0 ||
                 review.SecurityDeductions.Count > 0 ||
@@ -281,7 +244,6 @@ public sealed class ProjectReviewService(
             }
             else
             {
-                // Legacy / incomplete persisted review: never default to perfect.
                 arch = 5;
                 sec = 5;
                 qual = 5;
@@ -293,7 +255,6 @@ public sealed class ProjectReviewService(
             }
         }
 
-        // For non-failure evaluations, 0 is forbidden. Minimum is 5.
         if (!isFailureFallback)
         {
             arch = ClampMinimumNonFailureScore(arch);
@@ -303,7 +264,6 @@ public sealed class ProjectReviewService(
         }
         else
         {
-            // Failure fallback: keep in safe 5–10 range if they end up too low.
             arch = Math.Clamp(arch, 5, 10);
             sec = Math.Clamp(sec, 5, 10);
             qual = Math.Clamp(qual, 5, 10);
@@ -347,9 +307,11 @@ public sealed class ProjectReviewService(
                !r.IsAnalyzable;
     }
 
-    private static ModuleReview BuildRuleBasedFallbackReview(string moduleName, string moduleDir, string errorMessage)
+    private static ModuleReview BuildRuleBasedFallbackReview(string moduleName,
+        IReadOnlyList<Models.Entities.ProjectSnippet> moduleSnippets, string errorMessage)
     {
-        var (arch, sec, qual, bp, notes) = ScoreModuleByHeuristics(moduleDir);
+        var combinedText = string.Join('\n', moduleSnippets.Select(s => s.SnippetContent));
+        var (arch, sec, qual, bp, notes) = ScoreModuleByHeuristics(combinedText);
 
         var review = new ModuleReview
         {
@@ -389,9 +351,8 @@ public sealed class ProjectReviewService(
         return review;
     }
 
-    private static (int arch, int sec, int qual, int bp, string notes) ScoreModuleByHeuristics(string moduleDir)
+    private static (int arch, int sec, int qual, int bp, string notes) ScoreModuleByHeuristics(string text)
     {
-        // Start from 0; heuristics add/deduct. Clamp to 0–25.
         var arch = 0;
         var sec = 0;
         var qual = 0;
@@ -399,20 +360,6 @@ public sealed class ProjectReviewService(
 
         var notes = new List<string>();
 
-        var files = Directory.Exists(moduleDir)
-            ? Directory.EnumerateFiles(moduleDir, "*.txt", SearchOption.TopDirectoryOnly).ToList()
-            : [];
-
-        var content = new StringBuilder();
-        foreach (var f in files)
-        {
-            try { content.AppendLine(File.ReadAllText(f)); }
-            catch { /* ignore */ }
-        }
-
-        var text = content.ToString();
-
-        // Architecture: detect controllers/services/repos => +10
         if (text.Contains("Controller", StringComparison.OrdinalIgnoreCase) ||
             text.Contains("Service", StringComparison.OrdinalIgnoreCase) ||
             text.Contains("Repository", StringComparison.OrdinalIgnoreCase))
@@ -421,7 +368,6 @@ public sealed class ProjectReviewService(
             notes.Add("Detected typical layering keywords (controller/service/repository).");
         }
 
-        // Architecture: missing layering heuristic (very rough) => -10
         if (!(text.Contains("Service", StringComparison.OrdinalIgnoreCase) || text.Contains("Repository", StringComparison.OrdinalIgnoreCase)) &&
             text.Contains("Controller", StringComparison.OrdinalIgnoreCase))
         {
@@ -429,14 +375,12 @@ public sealed class ProjectReviewService(
             notes.Add("Controllers without services/repositories suggests weak layering.");
         }
 
-        // Architecture: god class heuristic => -10 (very long file)
         if (text.Count(c => c == '\n') > 1200)
         {
             arch -= 10;
             notes.Add("Very large module snippet suggests god-class risk.");
         }
 
-        // Security: hardcoded secrets / suspicious strings => -10
         if (text.Contains("ApiKey", StringComparison.OrdinalIgnoreCase) ||
             text.Contains("Password", StringComparison.OrdinalIgnoreCase) ||
             text.Contains("Bearer ", StringComparison.OrdinalIgnoreCase) ||
@@ -446,7 +390,6 @@ public sealed class ProjectReviewService(
             notes.Add("Potential hardcoded secret/auth token patterns detected.");
         }
 
-        // Security: missing validation heuristic => -10 (no ModelState / validation attributes / TryParse checks)
         if (!(text.Contains("ModelState", StringComparison.OrdinalIgnoreCase) ||
               text.Contains("[Required]", StringComparison.OrdinalIgnoreCase) ||
               text.Contains("TryParse", StringComparison.OrdinalIgnoreCase) ||
@@ -456,21 +399,18 @@ public sealed class ProjectReviewService(
             notes.Add("No obvious validation patterns detected.");
         }
 
-        // Code quality: long methods heuristic => -10
         if (text.Contains("public async Task", StringComparison.OrdinalIgnoreCase) && text.Count(c => c == '\n') > 800)
         {
             qual -= 10;
             notes.Add("Large async surface suggests long-method risk.");
         }
 
-        // Code quality: magic numbers heuristic => -10
         if (System.Text.RegularExpressions.Regex.IsMatch(text, @"\b\d{2,}\b"))
         {
             qual -= 10;
             notes.Add("Magic-number patterns detected.");
         }
 
-        // Best practices: missing DI => -10 (no constructor injection / no IServiceCollection usage)
         if (!(text.Contains("IServiceCollection", StringComparison.OrdinalIgnoreCase) ||
               System.Text.RegularExpressions.Regex.IsMatch(text, @"public\s+\w+\s*\(\s*I\w+")))
         {
@@ -478,7 +418,6 @@ public sealed class ProjectReviewService(
             notes.Add("No obvious dependency injection patterns detected.");
         }
 
-        // Best practices: missing logging => -10
         if (!(text.Contains("ILogger", StringComparison.OrdinalIgnoreCase) ||
               text.Contains("LogInformation", StringComparison.OrdinalIgnoreCase) ||
               text.Contains("LogError", StringComparison.OrdinalIgnoreCase)))
@@ -495,4 +434,3 @@ public sealed class ProjectReviewService(
         return (arch, sec, qual, bp, string.Join(" ", notes));
     }
 }
-

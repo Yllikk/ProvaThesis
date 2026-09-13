@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Text;
 using ProvaThesis.API.Services.Abstractions;
 using SharpCompress.Archives;
-using SharpCompress.Common;
 
 namespace ProvaThesis.API.Services;
 
@@ -24,7 +23,7 @@ public sealed class ArchiveExtractionService(ILogger<ArchiveExtractionService> l
 
         if (string.Equals(ext, ".rar", StringComparison.OrdinalIgnoreCase))
         {
-            await Task.Run(() => ExtractRarOrGenericAsync(archivePath, destinationDirectory), cancellationToken);
+            await Task.Run(() => ExtractRar(archivePath, destinationDirectory, cancellationToken), cancellationToken);
             return;
         }
 
@@ -76,27 +75,31 @@ public sealed class ArchiveExtractionService(ILogger<ArchiveExtractionService> l
         }
     }
 
-    private void ExtractRarOrGenericAsync(string archivePath, string destinationDirectory)
+    private void ExtractRar(string archivePath, string destinationDirectory, CancellationToken cancellationToken)
     {
-        using var stream = File.OpenRead(archivePath);
-        using var archive = ArchiveFactory.Open(stream);
+        using var archive = ArchiveFactory.OpenArchive(archivePath);
 
         var destRoot = Path.GetFullPath(destinationDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                        + Path.DirectorySeparatorChar;
 
         foreach (var entry in archive.Entries.Where(e => !e.IsDirectory))
         {
-            if (string.IsNullOrEmpty(entry.Key))
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var entryKey = entry.Key;
+            if (string.IsNullOrEmpty(entryKey))
             {
                 continue;
             }
 
-            var entryName = entry.Key.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+            var entryName = entryKey
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
             var destinationPath = Path.GetFullPath(Path.Combine(destinationDirectory, entryName));
 
             if (!destinationPath.StartsWith(destRoot, StringComparison.Ordinal))
             {
-                logger.LogWarning("Skipping unsafe archive path: {Entry}", entry.Key);
+                logger.LogWarning("Skipping unsafe archive path: {Entry}", entryKey);
                 continue;
             }
 
@@ -106,7 +109,11 @@ public sealed class ArchiveExtractionService(ILogger<ArchiveExtractionService> l
                 Directory.CreateDirectory(dir);
             }
 
-            entry.WriteToFile(destinationPath, new ExtractionOptions { ExtractFullPath = false, Overwrite = true });
+            entry.WriteToFile(destinationPath, new SharpCompress.Common.ExtractionOptions
+            {
+                ExtractFullPath = false,
+                Overwrite = true
+            });
         }
     }
 }
