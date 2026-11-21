@@ -1,0 +1,163 @@
+<article class="module-card" [class.expanded]="expanded">
+  <button type="button" class="module-header" (click)="toggle()">
+    <div class="module-title-wrap">
+      <h3 class="module-name">{{ module.moduleName }}</h3>
+      @if (!module.isAnalyzable) {
+        <span class="badge badge-warning">Not analyzable</span>
+      }
+    </div>
+    <div class="module-header-right">
+      <div class="module-scores-inline">
+        <span class="module-score-pill" title="Architecture">{{ module.architectureScore }}</span>
+        <span class="module-score-pill" title="Security">{{ module.securityScore }}</span>
+        <span class="module-score-pill" title="Quality">{{ module.codeQualityScore }}</span>
+        <span class="module-score-pill" title="Practices">{{ module.bestPracticesScore }}</span>
+      </div>
+      <div class="module-overall" [style.--score]="module.overallRating">
+        <span class="module-overall-value">{{ module.overallRating }}</span>
+      </div>
+      <span class="module-chevron" [class.open]="expanded">›</span>
+    </div>
+  </button>
+
+  @if (expanded) {
+    <div class="module-body">
+      <p class="module-summary">{{ module.summary }}</p>
+
+      @if (module.notAnalyzableReason.trim()) {
+        <p class="module-note">{{ module.notAnalyzableReason }}</p>
+      }
+
+      <div class="module-metrics">
+        <div class="module-metric">
+          <span class="module-metric-label">Structure</span>
+          <span class="module-metric-value">{{ module.structureRating }}%</span>
+        </div>
+        <div class="module-metric">
+          <span class="module-metric-label">Overall rating</span>
+          <span class="module-metric-value">{{ module.overallRating }}%</span>
+        </div>
+        <div class="module-metric">
+          <span class="module-metric-label">Avg. dimension</span>
+          <span class="module-metric-value">{{ averageScore() }}%</span>
+        </div>
+      </div>
+
+      @if (hasArchitectureDetails()) {
+        <div class="module-section">
+          <h4>Architecture analysis</h4>
+          <dl class="module-dl">
+            @if (module.architectureAnalysis.layering.trim()) {
+              <div><dt>Layering</dt><dd>{{ module.architectureAnalysis.layering }}</dd></div>
+            }
+            @if (module.architectureAnalysis.separationOfConcerns.trim()) {
+              <div><dt>Separation of concerns</dt><dd>{{ module.architectureAnalysis.separationOfConcerns }}</dd></div>
+            }
+            @if (module.architectureAnalysis.coupling.trim()) {
+              <div><dt>Coupling</dt><dd>{{ module.architectureAnalysis.coupling }}</dd></div>
+            }
+          </dl>
+        </div>
+      }
+
+      @if (cleanList(module.architectureDeductions).length) {
+        <div class="module-section">
+          <h4>Architecture deductions</h4>
+          <ul class="tag-list tag-list-warn">
+            @for (item of cleanList(module.architectureDeductions); track item) {
+              <li>{{ formatDeduction(item) }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.securityDeductions).length) {
+        <div class="module-section">
+          <h4>Security deductions</h4>
+          <ul class="tag-list tag-list-warn">
+            @for (item of cleanList(module.securityDeductions); track item) {
+              <li>{{ formatDeduction(item) }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.codeQualityDeductions).length) {
+        <div class="module-section">
+          <h4>Code quality deductions</h4>
+          <ul class="tag-list tag-list-warn">
+            @for (item of cleanList(module.codeQualityDeductions); track item) {
+              <li>{{ formatDeduction(item) }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.bestPracticesDeductions).length) {
+        <div class="module-section">
+          <h4>Best practices deductions</h4>
+          <ul class="tag-list tag-list-warn">
+            @for (item of cleanList(module.bestPracticesDeductions); track item) {
+              <li>{{ formatDeduction(item) }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.goodPractices).length) {
+        <div class="module-section">
+          <h4>Good practices</h4>
+          <ul class="tag-list tag-list-good">
+            @for (item of cleanList(module.goodPractices); track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.badPractices).length) {
+        <div class="module-section">
+          <h4>Bad practices</h4>
+          <ul class="tag-list tag-list-bad">
+            @for (item of cleanList(module.badPractices); track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.securityIssues).length) {
+        <div class="module-section">
+          <h4>Security issues</h4>
+          <ul class="bullet-list">
+            @for (item of cleanList(module.securityIssues); track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.performanceIssues).length) {
+        <div class="module-section">
+          <h4>Performance issues</h4>
+          <ul class="bullet-list">
+            @for (item of cleanList(module.performanceIssues); track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (cleanList(module.recommendations).length) {
+        <div class="module-section">
+          <h4>Recommendations</h4>
+          <ul class="bullet-list bullet-list-accent">
+            @for (item of cleanList(module.recommendations); track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  }
+</article>

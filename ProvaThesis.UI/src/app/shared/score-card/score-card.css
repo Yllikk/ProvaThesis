@@ -1,0 +1,63 @@
+.card.score-card {
+  overflow: hidden;
+}
+
+.score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.score-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.score-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+
+.score-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.score-card.blue .score-icon-wrap { background: var(--accent-light); color: var(--accent); }
+.score-card.blue .score-value { color: var(--text); }
+.score-card.blue .progress-fill { background: linear-gradient(90deg, var(--accent), var(--accent-hover)); }
+
+.score-card.green .score-icon-wrap { background: var(--success-bg); color: var(--success); }
+.score-card.green .score-value { color: var(--text); }
+.score-card.green .progress-fill { background: var(--success); }
+
+.score-card.orange .score-icon-wrap { background: var(--warning-bg); color: var(--warning); }
+.score-card.orange .score-value { color: var(--text); }
+.score-card.orange .progress-fill { background: var(--warning); }
+
+.score-card.purple .score-icon-wrap { background: #f3e8ff; color: #7c3aed; }
+.score-card.purple .score-value { color: var(--text); }
+.score-card.purple .progress-fill { background: #7c3aed; }

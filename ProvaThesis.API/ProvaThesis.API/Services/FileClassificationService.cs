@@ -9,8 +9,10 @@ public sealed class FileClassificationService : IFileClassificationService
     [
         "Controller",
         "Repository",
+        "Repo",
         "Service",
         "Entity",
+        "Model",
         "DTO",
         "Dto"
     ];
@@ -63,7 +65,69 @@ public sealed class FileClassificationService : IFileClassificationService
 
     private static string DeriveModuleName(string fileNameWithoutExtension)
     {
-        var name = fileNameWithoutExtension;
+        return GetModuleNameFromClassName(fileNameWithoutExtension);
+    }
+
+    private static string NormalizeInterfaceName(string typeNameWithoutExtension)
+    {
+        if (string.IsNullOrWhiteSpace(typeNameWithoutExtension))
+        {
+            return typeNameWithoutExtension;
+        }
+
+        if (typeNameWithoutExtension.Length >= 2
+            && typeNameWithoutExtension[0] == 'I'
+            && char.IsUpper(typeNameWithoutExtension[1]))
+        {
+            return typeNameWithoutExtension[1..];
+        }
+
+        return typeNameWithoutExtension;
+    }
+
+    public static string GetModuleNameFromClassName(string className)
+    {
+        var normalized = NormalizeInterfaceName(className);
+        normalized = RemoveKnownSuffixes(normalized);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return "Unknown";
+        }
+
+        if (normalized.Length >= 2 && char.IsUpper(normalized[0]) && char.IsUpper(normalized[1]))
+        {
+            var j = 1;
+            while (j < normalized.Length && char.IsUpper(normalized[j]))
+            {
+                j++;
+            }
+
+            if (j < normalized.Length && char.IsLower(normalized[j]) && j - 1 >= 2)
+            {
+                return normalized[..(j - 1)];
+            }
+
+            return normalized[..j];
+        }
+
+        for (var i = 1; i < normalized.Length; i++)
+        {
+            if (char.IsUpper(normalized[i]) && char.IsLower(normalized[i - 1]))
+            {
+                return normalized[..i];
+            }
+        }
+
+        return normalized;
+    }
+
+    private static string RemoveKnownSuffixes(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return name;
+        }
+
         foreach (var suffix in ModuleSuffixes)
         {
             if (name.EndsWith(suffix, StringComparison.Ordinal) && name.Length > suffix.Length)

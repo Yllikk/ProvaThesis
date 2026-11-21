@@ -1,8 +1,0 @@
-                score = await ratingService.GetMovieRating(userId, movieId);
-            }
-            catch (Exception ex) { return Ok(ex.Message); }
-            return Ok(score);
-        }
-
-    }
-}

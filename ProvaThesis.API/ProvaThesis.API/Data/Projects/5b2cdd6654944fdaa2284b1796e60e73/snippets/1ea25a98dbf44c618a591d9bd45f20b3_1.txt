@@ -1,6 +1,0 @@
-            .Sum(g => profile[g]);
-
-        return score / genres.Count();
-    }
-    }
-}

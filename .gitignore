@@ -1,0 +1,22 @@
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# Build output
+**/bin/
+**/obj/
+
+# Node / Angular
+**/node_modules/
+**/dist/
+
+# Environment / secrets
+**/appsettings-secrets.json
+**/appsettings.*.local.json
+.env
+.env.*
+
+# IDE files
+.vscode/
+.idea/
