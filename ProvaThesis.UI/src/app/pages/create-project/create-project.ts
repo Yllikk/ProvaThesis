@@ -1,9 +1,8 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { finalize } from 'rxjs';
 import { ProjectService } from '../../services/project.service';
-import { ProjectFile } from '../../models/project.model';
 
 @Component({
   selector: 'app-create-project',
@@ -17,20 +16,20 @@ export class CreateProject implements OnInit {
 
   name = '';
   description = '';
-  language = 'TypeScript';
+  language = 'C#';
   errorMessage = '';
+  isSubmitting = false;
+  isLoading = false;
 
-  selectedFiles: ProjectFile[] = [];
+  selectedArchive: File | null = null;
   isDragging = false;
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('folderInput') folderInput!: ElementRef<HTMLInputElement>;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private projectService: ProjectService,
-    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -38,13 +37,19 @@ export class CreateProject implements OnInit {
     this.isEditMode = !!this.projectId;
 
     if (this.isEditMode) {
-      const project = this.projectService.getProjectById(this.projectId);
-      if (project) {
-        this.name = project.projectName;
-        this.description = project.description ?? '';
-        this.language = project.language ?? 'TypeScript';
-        this.selectedFiles = [...project.files];
-      }
+      this.isLoading = true;
+      this.projectService.getProjectById(this.projectId).subscribe({
+        next: (project) => {
+          this.name = project.projectName;
+          this.description = project.description ?? '';
+          this.language = project.language ?? 'C#';
+          this.isLoading = false;
+        },
+        error: (err: Error) => {
+          this.errorMessage = err.message;
+          this.isLoading = false;
+        },
+      });
     }
   }
 
@@ -60,8 +65,9 @@ export class CreateProject implements OnInit {
   onDrop(event: DragEvent): void {
     event.preventDefault();
     this.isDragging = false;
-    if (event.dataTransfer?.files) {
-      this.addFiles(event.dataTransfer.files);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.setArchive(file);
     }
   }
 
@@ -70,49 +76,17 @@ export class CreateProject implements OnInit {
     this.fileInput?.nativeElement.click();
   }
 
-  openFolderPicker(event: Event): void {
-    event.stopPropagation();
-    this.folderInput?.nativeElement.click();
-  }
-
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.addFiles(input.files);
-      input.value = '';
+    const file = input.files?.[0];
+    if (file) {
+      this.setArchive(file);
     }
+    input.value = '';
   }
 
-  onFolderSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.addFiles(input.files);
-      input.value = '';
-    }
-  }
-
-  addFiles(fileList: FileList): void {
-    const newFiles: ProjectFile[] = [];
-
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      newFiles.push({
-        name: file.webkitRelativePath || file.name,
-        size: file.size,
-        type: file.type || 'application/octet-stream',
-      });
-    }
-
-    this.selectedFiles = [...this.selectedFiles, ...newFiles];
-    this.guessLanguage();
-  }
-
-  removeFile(index: number): void {
-    this.selectedFiles = this.selectedFiles.filter((_, i) => i !== index);
-  }
-
-  clearFiles(): void {
-    this.selectedFiles = [];
+  clearArchive(): void {
+    this.selectedArchive = null;
   }
 
   formatSize(bytes: number): string {
@@ -121,28 +95,17 @@ export class CreateProject implements OnInit {
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
-  totalSize(): string {
-    const total = this.selectedFiles.reduce((sum, f) => sum + f.size, 0);
-    return this.formatSize(total);
-  }
-
-  guessLanguage(): void {
-    const extensions: Record<string, string> = {
-      ts: 'TypeScript',
-      tsx: 'TypeScript',
-      js: 'JavaScript',
-      jsx: 'JavaScript',
-      cs: 'C#',
-      py: 'Python',
-      java: 'Java',
-    };
-
-    for (const file of this.selectedFiles) {
-      const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-      if (extensions[ext]) {
-        this.language = extensions[ext];
-        return;
-      }
+  private setArchive(file: File): void {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.zip') && !lower.endsWith('.rar')) {
+      this.errorMessage = 'Only .zip or .rar archives are supported.';
+      this.selectedArchive = null;
+      return;
+    }
+    this.errorMessage = '';
+    this.selectedArchive = file;
+    if (!this.name.trim()) {
+      this.name = file.name.replace(/\.(zip|rar)$/i, '');
     }
   }
 
@@ -150,34 +113,48 @@ export class CreateProject implements OnInit {
     event.preventDefault();
     this.errorMessage = '';
 
-    if (!this.name.trim() || !this.description.trim()) {
-      this.errorMessage = 'Please enter a project name and description.';
-      return;
-    }
-
-    if (!this.isEditMode && this.selectedFiles.length === 0) {
-      this.errorMessage = 'Please upload at least one file or folder from your computer.';
+    if (!this.name.trim()) {
+      this.errorMessage = 'Please enter a project name.';
       return;
     }
 
     if (this.isEditMode) {
-      this.projectService.updateProject(this.projectId, {
-        projectName: this.name.trim(),
-        description: this.description.trim(),
-        language: this.language,
-        files: this.selectedFiles,
-      });
-      this.router.navigate(['/projects', this.projectId]);
-    } else {
-      const user = this.authService.getCurrentUser();
-      const newProject = this.projectService.createProject({
-        projectName: this.name.trim(),
-        description: this.description.trim(),
-        language: this.language,
-        userId: user?.id ?? '1',
-        files: this.selectedFiles,
-      });
-      this.router.navigate(['/projects', newProject.id]);
+      this.isSubmitting = true;
+      this.projectService
+        .updateProject(this.projectId, {
+          projectName: this.name.trim(),
+          description: this.description.trim(),
+          language: this.language,
+        })
+        .pipe(finalize(() => (this.isSubmitting = false)))
+        .subscribe({
+          next: (project) => void this.router.navigate(['/projects', project.id]),
+          error: (err: Error) => {
+            this.errorMessage = err.message;
+          },
+        });
+      return;
     }
+
+    if (!this.selectedArchive) {
+      this.errorMessage = 'Please upload a .zip or .rar archive of your project.';
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.projectService
+      .uploadProject({
+        file: this.selectedArchive,
+        projectName: this.name.trim(),
+        description: this.description.trim(),
+        language: this.language,
+      })
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: (project) => void this.router.navigate(['/projects', project.id]),
+        error: (err: Error) => {
+          this.errorMessage = err.message;
+        },
+      });
   }
 }

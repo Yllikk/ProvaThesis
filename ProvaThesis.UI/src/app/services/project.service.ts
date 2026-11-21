@@ -1,149 +1,178 @@
-import { Injectable } from '@angular/core';
-import { Project, ProjectFile, ProjectStatus } from '../models/project.model';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject, Observable, catchError, map, tap, throwError, timeout } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  Project,
+  ProjectDetailApiItem,
+  ProjectListApiItem,
+  ProjectStatus,
+  ProjectUploadApiResponse,
+} from '../models/project.model';
+import { apiErrorMessage } from './api-error';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectService {
-  private readonly storageKey = 'thesis_projects_v2';
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiBaseUrl}/projects`;
+  private readonly requestTimeoutMs = 120_000;
+  private readonly projectsSubject = new BehaviorSubject<Project[] | null>(null);
 
-  private normalizeProject(raw: Record<string, unknown>): Project {
-    const files = (raw['files'] as ProjectFile[]) ?? [];
-    const status = this.resolveStatus(raw);
+  readonly projects$ = this.projectsSubject.asObservable();
 
-    return {
-      id: String(raw['id'] ?? ''),
-      userId: String(raw['userId'] ?? '1'),
-      projectName: String(raw['projectName'] ?? raw['name'] ?? 'Untitled'),
-      description: (raw['description'] as string) ?? null,
-      language: (raw['language'] as string) ?? null,
-      status,
-      createdAt: String(raw['createdAt'] ?? new Date().toISOString()),
-      lastAnalyzedAt: (raw['lastAnalyzedAt'] as string) ?? (raw['updatedAt'] as string) ?? null,
-      files,
-    };
+  get cachedProjects(): Project[] {
+    return this.projectsSubject.value ?? [];
   }
 
-  private resolveStatus(raw: Record<string, unknown>): ProjectStatus {
-    if (raw['status']) {
-      return raw['status'] as ProjectStatus;
-    }
-    if (raw['hasAnalysis'] === true) {
-      return 'Analyzed';
-    }
-    return 'Uploaded';
-  }
-
-  private getProjectsFromStorage(): Project[] {
-    const data = localStorage.getItem(this.storageKey);
-    if (!data) {
-      return this.getDefaultProjects();
-    }
-    const projects = JSON.parse(data) as Record<string, unknown>[];
-    return projects.map((p) => this.normalizeProject(p));
-  }
-
-  private saveProjects(projects: Project[]): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(projects));
-  }
-
-  private getDefaultProjects(): Project[] {
-    const defaults: Project[] = [
-      {
-        id: '1',
-        userId: '1',
-        projectName: 'MovieApp.API_4',
-        description: 'Movie recommendation REST API — sample with full AI analysis (17 modules).',
-        language: 'C#',
-        status: 'Analyzed',
-        createdAt: '2026-01-10T10:00:00',
-        lastAnalyzedAt: '2026-01-12T14:30:00',
-        files: this.sampleFiles(24, 'cs'),
-      },
-      {
-        id: '2',
-        userId: '1',
-        projectName: 'Task Manager App',
-        description: 'Desktop task management application with SQLite.',
-        language: 'C#',
-        status: 'Analyzed',
-        createdAt: '2026-01-15T09:00:00',
-        lastAnalyzedAt: '2026-01-18T11:00:00',
-        files: this.sampleFiles(15, 'cs'),
-      },
-      {
-        id: '3',
-        userId: '1',
-        projectName: 'Weather Dashboard',
-        description: 'Frontend dashboard using OpenWeather API.',
-        language: 'JavaScript',
-        status: 'Uploaded',
-        createdAt: '2026-02-01T08:00:00',
-        lastAnalyzedAt: null,
-        files: this.sampleFiles(8, 'js'),
-      },
-    ];
-    this.saveProjects(defaults);
-    return defaults;
-  }
-
-  private sampleFiles(count: number, ext: string): ProjectFile[] {
-    const names = ['Program', 'Controller', 'Service', 'Repository', 'Model', 'Dto', 'Config'];
-    const files: ProjectFile[] = [];
-    for (let i = 0; i < count; i++) {
-      files.push({
-        name: `${names[i % names.length]}${i > 6 ? i : ''}.${ext}`,
-        size: 1200 + i * 340,
-        type: 'text/plain',
+  getAllProjects(force = false): Observable<Project[]> {
+    const cached = this.projectsSubject.value;
+    if (!force && cached) {
+      return new Observable((subscriber) => {
+        subscriber.next(cached);
+        subscriber.complete();
       });
     }
-    return files;
+
+    return this.http.get<ProjectListApiItem[]>(this.apiUrl).pipe(
+      timeout(30_000),
+      map((items) => items.map((item) => this.mapListItem(item))),
+      tap((projects) => this.projectsSubject.next(projects)),
+      catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to load projects.'))),
+    );
   }
 
-  getAllProjects(): Project[] {
-    return this.getProjectsFromStorage();
+  refreshProjects(): Observable<Project[]> {
+    return this.getAllProjects(true);
   }
 
-  getProjectById(id: string): Project | undefined {
-    return this.getProjectsFromStorage().find((project) => project.id === id);
+  getProjectById(id: string): Observable<Project> {
+    return this.http.get<ProjectDetailApiItem>(`${this.apiUrl}/${id}`).pipe(
+      timeout(30_000),
+      map((item) => this.mapDetailItem(item)),
+      catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to load project.'))),
+    );
   }
 
-  createProject(
-    project: Omit<Project, 'id' | 'createdAt' | 'lastAnalyzedAt' | 'status'> & { status?: ProjectStatus },
-  ): Project {
-    const projects = this.getProjectsFromStorage();
-    const now = new Date().toISOString();
-    const newProject: Project = {
-      ...project,
-      status: project.status ?? 'Uploaded',
-      id: Date.now().toString(),
-      createdAt: now,
-      lastAnalyzedAt: null,
-    };
-    projects.push(newProject);
-    this.saveProjects(projects);
-    return newProject;
-  }
-
-  updateProject(id: string, updates: Partial<Project>): Project | null {
-    const projects = this.getProjectsFromStorage();
-    const index = projects.findIndex((project) => project.id === id);
-    if (index === -1) {
-      return null;
+  uploadProject(params: {
+    file: File;
+    projectName?: string;
+    description?: string;
+    language?: string;
+  }): Observable<Project> {
+    const form = new FormData();
+    form.append('file', params.file, params.file.name);
+    if (params.projectName?.trim()) {
+      form.append('projectName', params.projectName.trim());
+    }
+    if (params.description?.trim()) {
+      form.append('description', params.description.trim());
+    }
+    if (params.language?.trim()) {
+      form.append('language', params.language.trim());
     }
 
-    projects[index] = { ...projects[index], ...updates };
-    this.saveProjects(projects);
-    return projects[index];
+    return this.http.post<ProjectUploadApiResponse>(`${this.apiUrl}/upload`, form).pipe(
+      timeout(this.requestTimeoutMs),
+      map((response) => ({
+        id: String(response.id),
+        userId: '',
+        projectName: response.projectName,
+        description: params.description?.trim() || null,
+        language: response.language ?? params.language ?? null,
+        status: this.asStatus(response.status),
+        createdAt: response.createdAt,
+        lastAnalyzedAt: null,
+        snippetCount: response.snippetCount,
+      })),
+      tap((project) => this.prependProject(project)),
+      catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to upload project.'))),
+    );
   }
 
-  deleteProject(id: string): boolean {
-    const projects = this.getProjectsFromStorage().filter((project) => project.id !== id);
-    this.saveProjects(projects);
-    return true;
+  updateProject(
+    id: string,
+    updates: { projectName?: string; description?: string; language?: string },
+  ): Observable<Project> {
+    return this.http
+      .put<ProjectDetailApiItem>(`${this.apiUrl}/${id}`, {
+        projectName: updates.projectName ?? null,
+        description: updates.description ?? null,
+        language: updates.language ?? null,
+      })
+      .pipe(
+        timeout(30_000),
+        map((item) => this.mapDetailItem(item)),
+        tap((project) => this.replaceProject(project)),
+        catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to update project.'))),
+      );
+  }
+
+  deleteProject(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
+      timeout(30_000),
+      tap(() => this.removeProject(id)),
+      catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to delete project.'))),
+    );
+  }
+
+  clearCache(): void {
+    this.projectsSubject.next(null);
   }
 
   isAnalyzed(project: Project): boolean {
     return project.status === 'Analyzed';
+  }
+
+  private prependProject(project: Project): void {
+    const current = this.projectsSubject.value ?? [];
+    this.projectsSubject.next([project, ...current.filter((p) => p.id !== project.id)]);
+  }
+
+  private replaceProject(project: Project): void {
+    const current = this.projectsSubject.value;
+    if (!current) {
+      this.projectsSubject.next([project]);
+      return;
+    }
+    this.projectsSubject.next(current.map((p) => (p.id === project.id ? { ...p, ...project } : p)));
+  }
+
+  private removeProject(id: string): void {
+    const current = this.projectsSubject.value;
+    if (!current) {
+      return;
+    }
+    this.projectsSubject.next(current.filter((p) => p.id !== id));
+  }
+
+  private mapListItem(item: ProjectListApiItem): Project {
+    return {
+      id: String(item.id),
+      userId: String(item.userId),
+      projectName: item.projectName,
+      description: item.description,
+      language: item.language,
+      status: this.asStatus(item.status),
+      createdAt: item.createdAt,
+      lastAnalyzedAt: item.lastAnalyzedAt,
+      snippetCount: item.snippetCount,
+      latestOverallScore: item.latestOverallScore,
+    };
+  }
+
+  private mapDetailItem(item: ProjectDetailApiItem): Project {
+    return {
+      ...this.mapListItem(item),
+      snippets: item.snippets ?? [],
+    };
+  }
+
+  private asStatus(value: string): ProjectStatus {
+    if (value === 'Analyzed' || value === 'Processing' || value === 'Uploaded') {
+      return value;
+    }
+    return 'Uploaded';
   }
 }

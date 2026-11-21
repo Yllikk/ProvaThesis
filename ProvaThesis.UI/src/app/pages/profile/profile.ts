@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AnalysisService } from '../../services/analysis.service';
-import { ProjectService } from '../../services/project.service';
 import { User } from '../../models/user.model';
 
 @Component({
@@ -17,10 +16,10 @@ export class Profile implements OnInit {
   projectCount = 0;
   analyticsCount = 0;
   averageScore = 0;
+  errorMessage = '';
 
   constructor(
     private authService: AuthService,
-    private projectService: ProjectService,
     private analysisService: AnalysisService,
     private router: Router,
   ) {}
@@ -28,13 +27,19 @@ export class Profile implements OnInit {
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
     if (this.user) {
-      this.userInitial = this.user.fullName.charAt(0).toUpperCase();
+      this.userInitial = this.user.fullName.charAt(0).toUpperCase() || 'U';
     }
 
-    const analytics = this.analysisService.getAnalyticsSummary();
-    this.projectCount = analytics.totalProjects;
-    this.analyticsCount = analytics.analysesCompleted;
-    this.averageScore = analytics.averageScore;
+    this.analysisService.getAnalyticsSummary().subscribe({
+      next: (analytics) => {
+        this.projectCount = analytics.totalProjects;
+        this.analyticsCount = analytics.analysesCompleted;
+        this.averageScore = analytics.averageScore;
+      },
+      error: (err: Error) => {
+        this.errorMessage = err.message;
+      },
+    });
   }
 
   logout(): void {

@@ -84,6 +84,12 @@
   font-weight: 500;
 }
 
+.chart-empty {
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 1024px) {
   .analytics-metrics {
     grid-template-columns: repeat(2, 1fr);
@@ -96,6 +102,22 @@
 
 @media (max-width: 640px) {
   .analytics-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .activity-table th:nth-child(3),
+  .activity-table td:nth-child(3) {
+    display: none;
+  }
+
+  .chart-placeholder {
+    height: 160px;
+  }
+}
+
+@media (max-width: 420px) {
+  .analytics-metrics {
     grid-template-columns: 1fr;
   }
 }
+

@@ -80,7 +80,9 @@
           <div class="auth-alert">{{ errorMessage }}</div>
         }
 
-        <button type="submit" class="btn btn-primary auth-submit">Create account</button>
+        <button type="submit" class="btn btn-primary auth-submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creating…' : 'Create account' }}
+        </button>
       </form>
 
       <p class="auth-footer">

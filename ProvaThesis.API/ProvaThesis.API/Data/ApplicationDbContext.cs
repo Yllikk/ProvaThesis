@@ -18,8 +18,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             e.HasKey(u => u.Id);
             e.Property(u => u.FullName).HasMaxLength(256).IsRequired();
             e.Property(u => u.Email).HasMaxLength(256).IsRequired();
+            e.HasIndex(u => u.Email).IsUnique();
             e.Property(u => u.PasswordHash).IsRequired();
             e.Property(u => u.Role).HasMaxLength(64).IsRequired();
+            e.Property(u => u.LastLoginAt);
             e.HasMany(u => u.Projects)
                 .WithOne(p => p.User)
                 .HasForeignKey(p => p.UserId)

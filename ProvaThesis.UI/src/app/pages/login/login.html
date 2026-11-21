@@ -70,7 +70,9 @@
           <div class="auth-alert">{{ errorMessage }}</div>
         }
 
-        <button type="submit" class="btn btn-primary auth-submit">Sign in</button>
+        <button type="submit" class="btn btn-primary auth-submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Signing in…' : 'Sign in' }}
+        </button>
       </form>
 
       <p class="auth-footer">

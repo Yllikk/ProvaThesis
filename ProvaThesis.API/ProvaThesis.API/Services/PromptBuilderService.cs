@@ -8,47 +8,68 @@ public sealed class PromptBuilderService : IPromptBuilderService
 {
     private const string PromptTemplate =
 """
-                You are a senior software engineer performing a structured code review of a .NET Web API project.
+You are a senior software engineer performing a structured code review of a .NET Web API project.
 
-        You must analyze each module and produce a realistic engineering review that sounds like a human senior developer reviewing a pull request.
+Analyze the supplied project context and source code for the single module identified below.
+The source code is the primary evidence. Do not invent files, behavior, or defects that are not
+supported by the supplied code.
 
-        IMPORTANT STYLE RULES:
-        - Do NOT mention system failures, AI errors, or JSON issues.
-        - Do NOT repeat generic phrases across modules.
-        - Do NOT use templated sentences.
-        - Each module must have unique, contextual feedback.
-        - Be specific, technical, and opinionated when needed.
-        - Focus on real-world .NET architecture (Controllers, Services, Repositories, DI, EF Core, JWT, etc.).
+PROJECT STRUCTURE:
+{ProjectStructureContent}
 
-        SCORING RULES:
-        - Scores must reflect real severity:
-          90–100 = production-ready
-          70–89 = good but improvable
-          40–69 = needs refactoring
-          0–39 = critical issues / poor structure
+MODULE NAME: {ModuleName}
 
-        REVIEW BEHAVIOR:
-        For each module:
-        1. Identify what the module likely does (infer intent from name)
-        2. Evaluate:
-           - Architecture (layering, separation of concerns, coupling)
-           - Security (validation, auth, exposure risks)
-           - Code quality (complexity, duplication, readability)
-           - Best practices (logging, DI, async usage, patterns)
-        3. Provide:
-           - 1–3 real issues (not generic)
-           - 1–2 actionable recommendations
-           - A short human-style summary (2–4 sentences max)
+SOURCE FILES FOR THIS MODULE:
+{CodeFiles}
 
-        TONE:
-        - Professional, like a senior engineer on a PR review
-        - Direct but not harsh
-        - No filler phrases like "AI review completed"
+REVIEW RULES:
+- Give specific, contextual feedback based on the source code.
+- Evaluate architecture, security, code quality, and best practices.
+- Consider .NET layering, separation of concerns, coupling, validation, authentication,
+  authorization, secrets, EF Core usage, dependency injection, logging, async usage,
+  error handling, and maintainability where relevant.
+- Include 1–3 concrete issues only when supported by the code.
+- Include 1–2 actionable recommendations.
+- If the module is a DTO, model, or otherwise too small to assess meaningfully, set
+  isAnalyzable to false and explain why.
+- Do not mention AI, prompts, JSON, system failures, or missing context in the review text.
+- Do not use generic filler or repeat identical wording across modules.
 
-        OUTPUT FORMAT:
-        Return ONLY valid JSON matching the schema. No extra commentary.
-        Each module must feel independently reviewed, not templated.
-        """;
+SCORING:
+- Each category score is an integer from 0 to 25.
+- overallRating must equal architectureScore + securityScore + codeQualityScore + bestPracticesScore.
+- 90–100 means production-ready; 70–89 good but improvable; 40–69 needs refactoring;
+  0–39 critical issues.
+- structureRating is an integer from 0 to 100 representing structural quality.
+
+RETURN ONLY ONE VALID JSON OBJECT matching this exact shape:
+{
+  "moduleName": "{ModuleName}",
+  "isAnalyzable": true,
+  "notAnalyzableReason": "",
+  "architectureDeductions": [],
+  "securityDeductions": [],
+  "codeQualityDeductions": [],
+  "bestPracticesDeductions": [],
+  "architectureScore": 0,
+  "securityScore": 0,
+  "codeQualityScore": 0,
+  "bestPracticesScore": 0,
+  "goodPractices": [],
+  "badPractices": [],
+  "recommendations": [],
+  "architectureAnalysis": {
+    "layering": "",
+    "separationOfConcerns": "",
+    "coupling": ""
+  },
+  "securityIssues": [],
+  "performanceIssues": [],
+  "structureRating": 0,
+  "overallRating": 0,
+  "summary": ""
+}
+""";
 
     public string BuildModulePrompt(string projectStructure, string moduleName,
         IReadOnlyList<ProjectSnippet> moduleSnippets)

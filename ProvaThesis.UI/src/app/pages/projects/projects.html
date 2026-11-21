@@ -1,22 +1,26 @@
 <div class="page-actions">
   <div class="page-header">
     <h1 class="page-title">Projects</h1>
-    <p class="page-subtitle">Every project includes files uploaded from your computer.</p>
+    <p class="page-subtitle">Upload a .zip/.rar archive to index and review your source code.</p>
   </div>
   <a routerLink="/projects/new" class="btn btn-accent">+ New project</a>
 </div>
 
-@if (projects.length === 0) {
+@if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+}
+
+@if (projects.length === 0 && !errorMessage) {
   <div class="card card-static">
     <div class="empty-state">
       <div class="empty-state-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
       </div>
-      <p>No projects yet. Upload your thesis source code to get started.</p>
-      <a routerLink="/projects/new" class="btn btn-accent">Upload from PC</a>
+      <p>No projects yet. Upload your thesis source archive to get started.</p>
+      <a routerLink="/projects/new" class="btn btn-accent">Upload archive</a>
     </div>
   </div>
-} @else {
+} @else if (projects.length > 0) {
   <ul class="project-table">
     @for (project of projects; track project.id) {
       <li class="project-table-row">
@@ -24,10 +28,10 @@
           <span class="pt-icon">{{ project.language?.charAt(0) ?? '?' }}</span>
           <span class="pt-info">
             <span class="pt-name">{{ project.projectName }}</span>
-            <span class="pt-desc">{{ project.description }}</span>
+            <span class="pt-desc">{{ project.description || 'No description' }}</span>
           </span>
-          <span class="pt-files">{{ project.files.length }} files</span>
-          <span class="pt-lang">{{ project.language }}</span>
+          <span class="pt-files">{{ project.snippetCount }} snippets</span>
+          <span class="pt-lang">{{ project.language || '—' }}</span>
           @if (project.status === 'Analyzed') {
             <span class="badge badge-success">Analyzed</span>
           } @else {

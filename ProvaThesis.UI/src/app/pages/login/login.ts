@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
 
@@ -14,6 +15,7 @@ export class Login implements OnInit {
   email = '';
   password = '';
   errorMessage = '';
+  isSubmitting = false;
   isDark = false;
 
   constructor(
@@ -34,11 +36,20 @@ export class Login implements OnInit {
     event.preventDefault();
     this.errorMessage = '';
 
-    const success = this.authService.login(this.email, this.password);
-    if (success) {
-      this.router.navigate(['/dashboard']);
-    } else {
+    if (!this.email.trim() || !this.password) {
       this.errorMessage = 'Please enter email and password.';
+      return;
     }
+
+    this.isSubmitting = true;
+    this.authService
+      .login(this.email.trim(), this.password)
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: () => this.router.navigate(['/dashboard']),
+        error: (err: Error) => {
+          this.errorMessage = err?.message || 'Unable to sign in.';
+        },
+      });
   }
 }

@@ -395,10 +395,52 @@ select.form-input {
   }
 }
 
+@media (max-width: 900px) {
+  .page-title {
+    font-size: 1.35rem;
+  }
+
+  .page-actions {
+    align-items: stretch;
+  }
+
+  .page-actions .btn {
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .grid-2,
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+
+  .content,
+  .page-header,
+  .page-subtitle {
+    max-width: 100%;
+  }
+
+  body.sidebar-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 1.25rem;
+  }
+
+  .metric-pill {
+    padding: 14px 16px;
+  }
+
+  .metric-pill-value {
+    font-size: 1.25rem;
+  }
+
+  .btn {
+    padding: 10px 14px;
   }
 }
 
@@ -609,8 +651,13 @@ select.form-input {
 .alert-success {
   background: var(--success-bg);
   color: var(--success);
-  border: 1px solid var(--success);
-  border-opacity: 0.2;
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+}
+
+.alert-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
 
 .activity-list {

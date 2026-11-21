@@ -8,6 +8,7 @@ public sealed class User
     public string PasswordHash { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    public DateTime? LastLoginAt { get; set; }
 
     public ICollection<Project> Projects { get; set; } = new List<Project>();
 }

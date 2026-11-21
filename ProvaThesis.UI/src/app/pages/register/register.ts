@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
 
@@ -15,6 +16,7 @@ export class Register implements OnInit {
   email = '';
   password = '';
   errorMessage = '';
+  isSubmitting = false;
   isDark = false;
 
   constructor(
@@ -35,11 +37,25 @@ export class Register implements OnInit {
     event.preventDefault();
     this.errorMessage = '';
 
-    const success = this.authService.register(this.name, this.email, this.password);
-    if (success) {
-      this.router.navigate(['/dashboard']);
-    } else {
+    if (!this.name.trim() || !this.email.trim() || !this.password) {
       this.errorMessage = 'Please fill in all fields.';
+      return;
     }
+
+    if (this.password.length < 6) {
+      this.errorMessage = 'Password must be at least 6 characters.';
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.authService
+      .register(this.name.trim(), this.email.trim(), this.password)
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: () => this.router.navigate(['/dashboard']),
+        error: (err: Error) => {
+          this.errorMessage = err?.message || 'Unable to create account.';
+        },
+      });
   }
 }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProvaThesis.API.Models.Reviews;
 using ProvaThesis.API.Services.Abstractions;
@@ -5,6 +6,7 @@ using ProvaThesis.API.Services.Abstractions;
 namespace ProvaThesis.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/review")]
 [Produces("application/json")]
 public sealed class ReviewController(IProjectReviewService reviewService, ILogger<ReviewController> logger) : ControllerBase

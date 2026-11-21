@@ -19,7 +19,7 @@ public sealed class ProjectReviewService(
 
     private static readonly JsonSerializerOptions SerializeOptions = new()
     {
-        PropertyNamingPolicy = null
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
     public async Task<ProjectFinalReview> ReviewProjectAsync(string projectName, CancellationToken cancellationToken = default)
@@ -32,6 +32,25 @@ public sealed class ProjectReviewService(
             throw new KeyNotFoundException($"Project not found: {projectName}");
         }
 
+        return await ReviewLoadedProjectAsync(project, cancellationToken);
+    }
+
+    public async Task<ProjectFinalReview> ReviewProjectByIdAsync(int projectId, int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var project = await projects.GetByIdForUserAsync(projectId, userId, cancellationToken);
+        if (project is null)
+        {
+            throw new KeyNotFoundException($"Project not found: {projectId}");
+        }
+
+        return await ReviewLoadedProjectAsync(project, cancellationToken);
+    }
+
+    private async Task<ProjectFinalReview> ReviewLoadedProjectAsync(Models.Entities.Project project,
+        CancellationToken cancellationToken)
+    {
+        var projectName = project.ProjectName;
         var snippets = await projects.GetSnippetsByProjectIdAsync(project.Id, cancellationToken);
         if (snippets.Count == 0)
         {

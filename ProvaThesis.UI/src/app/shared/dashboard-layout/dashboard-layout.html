@@ -1,12 +1,12 @@
 <div class="layout">
   @if (sidebarOpen) {
-    <div class="overlay" (click)="sidebarOpen = false"></div>
+    <div class="overlay" (click)="setSidebarOpen(false)"></div>
   }
 
-  <app-sidebar [isOpen]="sidebarOpen" (navigate)="sidebarOpen = false" />
+  <app-sidebar [isOpen]="sidebarOpen" (navigate)="setSidebarOpen(false)" />
 
   <div class="main-area">
-    <app-navbar (menuClick)="sidebarOpen = !sidebarOpen" />
+    <app-navbar (menuClick)="toggleSidebar()" />
     <main class="content">
       <router-outlet />
     </main>

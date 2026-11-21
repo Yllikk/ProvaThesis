@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AnalysisCard } from '../../shared/analysis-card/analysis-card';
 import { AnalysisService } from '../../services/analysis.service';
 import { ProjectService } from '../../services/project.service';
@@ -15,7 +17,9 @@ import { StoredProjectAnalysis } from '../../models/analysis.model';
 export class ProjectDetails implements OnInit {
   project: Project | undefined;
   analysis: StoredProjectAnalysis | null = null;
+  isLoading = true;
   isAnalyzing = false;
+  errorMessage = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -25,20 +29,29 @@ export class ProjectDetails implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.project = this.projectService.getProjectById(id);
-    if (this.project) {
-      this.analysis = this.analysisService.getAnalysisByProjectId(this.project.id);
+    if (!id) {
+      this.isLoading = false;
+      return;
     }
+
+    forkJoin({
+      project: this.projectService.getProjectById(id),
+      analysis: this.analysisService.getAnalysisByProjectId(id).pipe(catchError(() => of(null))),
+    }).subscribe({
+      next: ({ project, analysis }) => {
+        this.project = project;
+        this.analysis = analysis;
+        this.isLoading = false;
+      },
+      error: (err: Error) => {
+        this.errorMessage = err.message;
+        this.isLoading = false;
+      },
+    });
   }
 
   isAnalyzed(): boolean {
     return this.project ? this.projectService.isAnalyzed(this.project) : false;
-  }
-
-  formatSize(bytes: number): string {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   formatDate(iso: string | null): string {
@@ -51,18 +64,31 @@ export class ProjectDetails implements OnInit {
       return;
     }
 
-    if (this.project.files.length === 0) {
+    if ((this.project.snippetCount ?? 0) === 0) {
+      this.errorMessage = 'This project has no indexed snippets to analyze.';
       return;
     }
 
     this.isAnalyzing = true;
-    this.projectService.updateProject(this.project.id, { status: 'Processing' });
-    this.project = this.projectService.getProjectById(this.project.id);
+    this.errorMessage = '';
+    this.project = { ...this.project, status: 'Processing' };
 
-    setTimeout(() => {
-      this.analysis = this.analysisService.runAnalysis(this.project!.id);
-      this.project = this.projectService.getProjectById(this.project!.id);
-      this.isAnalyzing = false;
-    }, 2000);
+    this.analysisService.runAnalysis(this.project.id).subscribe({
+      next: (analysis) => {
+        this.analysis = analysis;
+        this.project = {
+          ...this.project!,
+          status: 'Analyzed',
+          lastAnalyzedAt: analysis.analyzedAt,
+          latestOverallScore: analysis.overallScore,
+        };
+        this.isAnalyzing = false;
+      },
+      error: (err: Error) => {
+        this.errorMessage = err.message;
+        this.project = { ...this.project!, status: 'Uploaded' };
+        this.isAnalyzing = false;
+      },
+    });
   }
 }

@@ -3,91 +3,106 @@
 <header class="create-header">
   <h1 class="page-title">{{ isEditMode ? 'Edit project' : 'New project' }}</h1>
   <p class="page-subtitle">
-    {{ isEditMode ? 'Update details or replace your project files.' : 'Name your project, add a short description, and upload your source from this computer.' }}
+    {{
+      isEditMode
+        ? 'Update project details. Re-upload a new archive from the projects page if you need to replace source files.'
+        : 'Name your project and upload a .zip or .rar archive. The API indexes .cs, .java, and .ts source files.'
+    }}
   </p>
 </header>
 
-<form class="create-form card card-static" (submit)="onSubmit($event)">
-  <div class="card-body">
-    <div class="form-row-split">
-      <div class="form-main">
-        <div class="form-group">
-          <label class="form-label" for="name">Project name</label>
-          <input id="name" type="text" class="form-input" placeholder="e.g. Student Management System" [(ngModel)]="name" name="name" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="description">Description</label>
-          <textarea id="description" class="form-input" rows="3" placeholder="What does this project do?" [(ngModel)]="description" name="description"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="language">Primary language</label>
-          <select id="language" class="form-input" [(ngModel)]="language" name="language">
-            <option value="TypeScript">TypeScript</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="C#">C#</option>
-            <option value="Python">Python</option>
-            <option value="Java">Java</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="form-group upload-block">
-      <label class="form-label">Project files</label>
-      <p class="form-hint">Drag files here, or browse — supports source files, folders, and archives (.zip, .rar).</p>
-
-      <div
-        class="file-drop"
-        [class.active]="isDragging"
-        (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave()"
-        (drop)="onDrop($event)"
-      >
-        <div class="file-drop-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-          </svg>
-        </div>
-        <p class="file-drop-title">Drop your project here</p>
-        <p class="file-drop-links">
-          <button type="button" class="link-btn" (click)="openFilePicker($event)">Browse files</button>
-          <span class="link-sep">·</span>
-          <button type="button" class="link-btn" (click)="openFolderPicker($event)">Browse folder</button>
-        </p>
-        <input #fileInput type="file" multiple hidden accept=".zip,.rar,.7z,.ts,.tsx,.js,.jsx,.cs,.py,.java,.html,.css,.json,.xml,.sln,.csproj" (change)="onFilesSelected($event)" />
-        <input #folderInput type="file" webkitdirectory multiple hidden (change)="onFolderSelected($event)" />
+@if (isLoading) {
+  <div class="card card-static">
+    <div class="empty-state"><p>Loading project…</p></div>
+  </div>
+} @else {
+  <form class="create-form card card-static" (submit)="onSubmit($event)">
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label" for="name">Project name</label>
+        <input
+          id="name"
+          type="text"
+          class="form-input"
+          placeholder="e.g. Student Management System"
+          [(ngModel)]="name"
+          name="name"
+        />
       </div>
 
-      @if (selectedFiles.length > 0) {
-        <div class="file-summary">
-          <span><strong>{{ selectedFiles.length }}</strong> items</span>
-          <span>{{ totalSize() }}</span>
-          <button type="button" class="link-btn" (click)="clearFiles()">Clear all</button>
-        </div>
-        <div class="file-list">
-          @for (file of selectedFiles; track file.name + file.size; let i = $index) {
-            <div class="file-row">
-              <span class="file-row-name" [title]="file.name">{{ file.name }}</span>
-              <span class="file-row-size">{{ formatSize(file.size) }}</span>
-              <button type="button" class="file-row-remove" (click)="removeFile(i)" aria-label="Remove">×</button>
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          id="description"
+          class="form-input"
+          rows="3"
+          placeholder="What does this project do?"
+          [(ngModel)]="description"
+          name="description"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="language">Primary language</label>
+        <select id="language" class="form-input" [(ngModel)]="language" name="language">
+          <option value="C#">C#</option>
+          <option value="Java">Java</option>
+          <option value="TypeScript">TypeScript</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      @if (!isEditMode) {
+        <div class="form-group upload-block">
+          <label class="form-label">Project archive</label>
+          <p class="form-hint">Upload a single .zip or .rar file containing your source code.</p>
+
+          <div
+            class="file-drop"
+            [class.active]="isDragging"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)"
+            (click)="openFilePicker($event)"
+          >
+            <div class="file-drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+              </svg>
+            </div>
+            <p class="file-drop-title">Drop .zip / .rar here</p>
+            <p class="file-drop-links">
+              <button type="button" class="link-btn" (click)="openFilePicker($event)">Browse archive</button>
+            </p>
+            <input
+              #fileInput
+              type="file"
+              hidden
+              accept=".zip,.rar,application/zip,application/x-rar-compressed"
+              (change)="onFilesSelected($event)"
+            />
+          </div>
+
+          @if (selectedArchive) {
+            <div class="file-summary">
+              <span class="file-row-name" [title]="selectedArchive.name">{{ selectedArchive.name }}</span>
+              <span>{{ formatSize(selectedArchive.size) }}</span>
+              <button type="button" class="link-btn" (click)="clearArchive()">Remove</button>
             </div>
           }
         </div>
       }
-    </div>
 
-    @if (errorMessage) {
-      <p class="form-error">{{ errorMessage }}</p>
-    }
+      @if (errorMessage) {
+        <p class="form-error">{{ errorMessage }}</p>
+      }
 
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary">
-        {{ isEditMode ? 'Save changes' : 'Create project' }}
-      </button>
-      <a routerLink="/projects" class="btn btn-secondary">Cancel</a>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          {{ isSubmitting ? (isEditMode ? 'Saving…' : 'Uploading…') : isEditMode ? 'Save changes' : 'Create project' }}
+        </button>
+        <a routerLink="/projects" class="btn btn-secondary">Cancel</a>
+      </div>
     </div>
-  </div>
-</form>
+  </form>
+}

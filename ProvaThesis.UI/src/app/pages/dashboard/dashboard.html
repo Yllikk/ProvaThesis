@@ -11,78 +11,92 @@
   }
 </header>
 
-<div class="home-stats">
-  <div class="metric-pill">
-    <span class="metric-pill-label">Projects</span>
-    <span class="metric-pill-value">{{ analytics.totalProjects }}</span>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-pill-label">Analyzed</span>
-    <span class="metric-pill-value">{{ analytics.analysesCompleted }}</span>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-pill-label">Avg. score</span>
-    <span class="metric-pill-value">{{ analytics.averageScore }}%</span>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-pill-label">Pending</span>
-    <span class="metric-pill-value">{{ pendingCount }}</span>
-  </div>
-</div>
+@if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+}
 
-<div class="home-layout">
-  <section class="home-projects">
-    <div class="section-header">
-      <h2 class="section-title">Recent projects</h2>
-      <a routerLink="/projects" class="view-all">All projects</a>
+@if (isLoading) {
+  <div class="card card-static">
+    <div class="empty-state"><p>Loading dashboard…</p></div>
+  </div>
+} @else {
+  <div class="home-stats">
+    <div class="metric-pill">
+      <span class="metric-pill-label">Projects</span>
+      <span class="metric-pill-value">{{ analytics.totalProjects }}</span>
     </div>
+    <div class="metric-pill">
+      <span class="metric-pill-label">Analyzed</span>
+      <span class="metric-pill-value">{{ analytics.analysesCompleted }}</span>
+    </div>
+    <div class="metric-pill">
+      <span class="metric-pill-label">Avg. score</span>
+      <span class="metric-pill-value">{{ analytics.averageScore }}%</span>
+    </div>
+    <div class="metric-pill">
+      <span class="metric-pill-label">Pending</span>
+      <span class="metric-pill-value">{{ pendingCount }}</span>
+    </div>
+  </div>
 
-    @if (recentProjects.length === 0) {
-      <div class="card card-static home-empty">
-        <p>No projects yet.</p>
-        <a routerLink="/projects/new" class="btn btn-primary">Create your first project</a>
+  <div class="home-layout">
+    <section class="home-projects">
+      <div class="section-header">
+        <h2 class="section-title">Recent projects</h2>
+        <a routerLink="/projects" class="view-all">All projects</a>
       </div>
-    } @else {
-      <ul class="home-project-list">
-        @for (project of recentProjects; track project.id) {
-          <li>
-            <a [routerLink]="['/projects', project.id]" class="home-project-item">
-              <span class="home-project-icon">{{ project.language?.charAt(0) ?? '?' }}</span>
-              <span class="home-project-info">
-                <span class="home-project-name">{{ project.projectName }}</span>
-                <span class="home-project-meta">{{ project.files.length }} files · {{ project.status }}</span>
-              </span>
-              @if (project.status === 'Analyzed') {
-                <span class="badge badge-success">Done</span>
-              } @else {
-                <span class="badge badge-warning">Pending</span>
-              }
-            </a>
-          </li>
-        }
-      </ul>
-    }
-  </section>
 
-  <aside class="home-activity">
-    <div class="section-header">
-      <h2 class="section-title">Activity</h2>
-    </div>
-    <div class="card card-static">
-      <div class="card-body">
-        <ul class="activity-list">
-          @for (item of analytics.recentActivity; track item.date + item.project) {
-            <li class="activity-item">
-              <span class="activity-dot"></span>
-              <span class="activity-text">
-                <strong>{{ item.action }}</strong>
-                <span class="activity-project">{{ item.project }}</span>
-              </span>
-              <span class="activity-date">{{ item.date }}</span>
+      @if (recentProjects.length === 0) {
+        <div class="card card-static home-empty">
+          <p>No projects yet.</p>
+          <a routerLink="/projects/new" class="btn btn-primary">Create your first project</a>
+        </div>
+      } @else {
+        <ul class="home-project-list">
+          @for (project of recentProjects; track project.id) {
+            <li>
+              <a [routerLink]="['/projects', project.id]" class="home-project-item">
+                <span class="home-project-icon">{{ project.language?.charAt(0) ?? '?' }}</span>
+                <span class="home-project-info">
+                  <span class="home-project-name">{{ project.projectName }}</span>
+                  <span class="home-project-meta">{{ project.snippetCount }} snippets · {{ project.status }}</span>
+                </span>
+                @if (project.status === 'Analyzed') {
+                  <span class="badge badge-success">Done</span>
+                } @else {
+                  <span class="badge badge-warning">Pending</span>
+                }
+              </a>
             </li>
           }
         </ul>
+      }
+    </section>
+
+    <aside class="home-activity">
+      <div class="section-header">
+        <h2 class="section-title">Activity</h2>
       </div>
-    </div>
-  </aside>
-</div>
+      <div class="card card-static">
+        <div class="card-body">
+          @if (analytics.recentActivity.length === 0) {
+            <p class="activity-empty">No activity yet.</p>
+          } @else {
+            <ul class="activity-list">
+              @for (item of analytics.recentActivity; track item.date + item.project) {
+                <li class="activity-item">
+                  <span class="activity-dot"></span>
+                  <span class="activity-text">
+                    <strong>{{ item.action }}</strong>
+                    <span class="activity-project">{{ item.project }}</span>
+                  </span>
+                  <span class="activity-date">{{ item.date }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+}

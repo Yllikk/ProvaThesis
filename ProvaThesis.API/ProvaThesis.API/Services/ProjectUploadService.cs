@@ -27,7 +27,12 @@ public sealed class ProjectUploadService(
         ".ts"
     };
 
-    public async Task<Project> UploadAndProcessAsync(IFormFile archive, int userId = 1,
+    public async Task<Project> UploadAndProcessAsync(
+        IFormFile archive,
+        int userId,
+        string? description = null,
+        string? projectNameOverride = null,
+        string? languageOverride = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(archive);
@@ -43,7 +48,9 @@ public sealed class ProjectUploadService(
             throw new ArgumentException("Only .zip and .rar archives are supported.", nameof(archive));
         }
 
-        var projectName = GetProjectName(archive);
+        var projectName = string.IsNullOrWhiteSpace(projectNameOverride)
+            ? GetProjectName(archive)
+            : projectNameOverride.Trim();
         var tempDir = Path.Combine(Path.GetTempPath(), "ProvaThesis", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
 
@@ -65,7 +72,7 @@ public sealed class ProjectUploadService(
             {
                 UserId = userId,
                 ProjectName = projectName,
-                Description = null,
+                Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
                 Language = null,
                 Status = "Uploaded",
                 CreatedAt = now,
@@ -73,6 +80,7 @@ public sealed class ProjectUploadService(
             };
 
             var extensionCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
 
             foreach (var filePath in Directory.EnumerateFiles(tempDir, "*.*", SearchOption.AllDirectories))
             {
@@ -129,7 +137,9 @@ public sealed class ProjectUploadService(
                 }
             }
 
-            project.Language = DetectLanguage(extensionCounts);
+            project.Language = string.IsNullOrWhiteSpace(languageOverride)
+                ? DetectLanguage(extensionCounts)
+                : languageOverride.Trim();
 
             await projects.AddAsync(project, cancellationToken);
             await projects.SaveChangesAsync(cancellationToken);
@@ -282,4 +292,5 @@ public sealed class ProjectUploadService(
             sb.AppendLine(Path.GetFileName(path));
         }
     }
+
 }

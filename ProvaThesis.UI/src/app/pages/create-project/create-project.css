@@ -63,3 +63,24 @@
   padding-top: 20px;
   border-top: 1px solid var(--border-light);
 }
+
+@media (max-width: 640px) {
+  .create-form {
+    max-width: 100%;
+  }
+
+  .file-summary {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions .btn,
+  .form-actions a {
+    width: 100%;
+  }
+}
+

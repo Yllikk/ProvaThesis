@@ -1,13 +1,21 @@
-@if (!project) {
+@if (isLoading) {
+  <div class="card card-static">
+    <div class="empty-state"><p>Loading project…</p></div>
+  </div>
+} @else if (!project) {
   <div class="card card-static">
     <div class="not-found">
       <h2>Project not found</h2>
-      <p>It may have been removed.</p>
+      <p>{{ errorMessage || 'It may have been removed.' }}</p>
       <a routerLink="/projects" class="btn btn-primary">Back to projects</a>
     </div>
   </div>
 } @else {
   <a routerLink="/projects" class="back-link">← Projects</a>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
 
   <header class="detail-top">
     <div>
@@ -20,26 +28,35 @@
         </span>
       </div>
       <h1 class="page-title">{{ project.projectName }}</h1>
-      <p class="page-subtitle">{{ project.description }}</p>
-      <p class="detail-meta">Created {{ formatDate(project.createdAt) }} · Last analyzed {{ formatDate(project.lastAnalyzedAt) }}</p>
+      <p class="page-subtitle">{{ project.description || 'No description provided.' }}</p>
+      <p class="detail-meta">
+        Created {{ formatDate(project.createdAt) }} · Last analyzed {{ formatDate(project.lastAnalyzedAt) }} ·
+        {{ project.snippetCount }} snippets
+      </p>
     </div>
     <div class="detail-actions">
       <a [routerLink]="['/projects', project.id, 'edit']" class="btn btn-secondary">Edit</a>
-      <button type="button" class="btn btn-accent" (click)="runAnalysis()" [disabled]="isAnalyzing">
+      <button
+        type="button"
+        class="btn btn-accent"
+        (click)="runAnalysis()"
+        [disabled]="isAnalyzing || project.snippetCount === 0"
+      >
         {{ isAnalyzing ? 'Analyzing…' : 'Run AI analysis' }}
       </button>
     </div>
   </header>
 
-  @if (project.files.length > 0) {
+  @if (project.snippets && project.snippets.length > 0) {
     <section class="files-panel card card-static">
       <div class="card-body">
-        <h2 class="section-title">Uploaded files · {{ project.files.length }}</h2>
+        <h2 class="section-title">Indexed snippets · {{ project.snippets.length }}</h2>
         <div class="file-list file-list-tall">
-          @for (file of project.files; track file.name + file.size) {
+          @for (snippet of project.snippets; track snippet.id) {
             <div class="file-row">
-              <span class="file-row-name" [title]="file.name">{{ file.name }}</span>
-              <span class="file-row-size">{{ formatSize(file.size) }}</span>
+              <span class="file-row-name" [title]="snippet.fileGroupName">
+                {{ snippet.moduleName }} / {{ snippet.fileGroupName }}
+              </span>
             </div>
           }
         </div>
@@ -52,7 +69,7 @@
       <div class="card card-static">
         <div class="analyzing">
           <div class="spinner"></div>
-          <p>Running AI analysis on {{ project.files.length }} files…</p>
+          <p>Running AI analysis on {{ project.snippetCount }} snippets…</p>
         </div>
       </div>
     } @else if (analysis) {
@@ -60,7 +77,14 @@
     } @else {
       <div class="card card-static analysis-placeholder">
         <p>Run AI analysis to get architecture, security, and code quality scores for this project.</p>
-        <button type="button" class="btn btn-accent" (click)="runAnalysis()">Start analysis</button>
+        <button
+          type="button"
+          class="btn btn-accent"
+          (click)="runAnalysis()"
+          [disabled]="project.snippetCount === 0"
+        >
+          Start analysis
+        </button>
       </div>
     }
   </section>

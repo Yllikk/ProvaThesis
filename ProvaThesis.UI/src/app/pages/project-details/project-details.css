@@ -97,3 +97,33 @@
   color: var(--text-secondary);
   margin: 0 0 20px;
 }
+
+@media (max-width: 768px) {
+  .detail-top {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .detail-actions {
+    width: 100%;
+  }
+
+  .detail-actions .btn {
+    flex: 1;
+  }
+
+  .analysis-placeholder {
+    padding: 28px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-actions {
+    flex-direction: column;
+  }
+
+  .detail-actions .btn {
+    width: 100%;
+  }
+}
+

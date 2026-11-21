@@ -97,29 +97,30 @@ function normalizeArchitectureAnalysis(value: unknown): ArchitectureAnalysis {
 export function normalizeAnalysisModule(raw: unknown): AnalysisModule | null {
   if (!raw || typeof raw !== 'object') return null;
   const m = raw as Record<string, unknown>;
-  if (typeof m['moduleName'] !== 'string') return null;
+  const moduleName = m['moduleName'] ?? m['ModuleName'];
+  if (typeof moduleName !== 'string') return null;
 
   return {
-    moduleName: m['moduleName'],
-    isAnalyzable: m['isAnalyzable'] !== false,
-    notAnalyzableReason: String(m['notAnalyzableReason'] ?? ''),
-    architectureDeductions: asStringArray(m['architectureDeductions']),
-    securityDeductions: asStringArray(m['securityDeductions']),
-    codeQualityDeductions: asStringArray(m['codeQualityDeductions']),
-    bestPracticesDeductions: asStringArray(m['bestPracticesDeductions']),
-    architectureScore: asNumber(m['architectureScore']),
-    securityScore: asNumber(m['securityScore']),
-    codeQualityScore: asNumber(m['codeQualityScore']),
-    bestPracticesScore: asNumber(m['bestPracticesScore']),
-    goodPractices: asStringArray(m['goodPractices']),
-    badPractices: asStringArray(m['badPractices']),
-    recommendations: asStringArray(m['recommendations']),
-    architectureAnalysis: normalizeArchitectureAnalysis(m['architectureAnalysis']),
-    securityIssues: asStringArray(m['securityIssues']),
-    performanceIssues: asStringArray(m['performanceIssues']),
-    structureRating: asNumber(m['structureRating']),
-    overallRating: asNumber(m['overallRating']),
-    summary: String(m['summary'] ?? ''),
+    moduleName,
+    isAnalyzable: (m['isAnalyzable'] ?? m['IsAnalyzable']) !== false,
+    notAnalyzableReason: String(m['notAnalyzableReason'] ?? m['NotAnalyzableReason'] ?? ''),
+    architectureDeductions: asStringArray(m['architectureDeductions'] ?? m['ArchitectureDeductions']),
+    securityDeductions: asStringArray(m['securityDeductions'] ?? m['SecurityDeductions']),
+    codeQualityDeductions: asStringArray(m['codeQualityDeductions'] ?? m['CodeQualityDeductions']),
+    bestPracticesDeductions: asStringArray(m['bestPracticesDeductions'] ?? m['BestPracticesDeductions']),
+    architectureScore: asNumber(m['architectureScore'] ?? m['ArchitectureScore']),
+    securityScore: asNumber(m['securityScore'] ?? m['SecurityScore']),
+    codeQualityScore: asNumber(m['codeQualityScore'] ?? m['CodeQualityScore']),
+    bestPracticesScore: asNumber(m['bestPracticesScore'] ?? m['BestPracticesScore']),
+    goodPractices: asStringArray(m['goodPractices'] ?? m['GoodPractices']),
+    badPractices: asStringArray(m['badPractices'] ?? m['BadPractices']),
+    recommendations: asStringArray(m['recommendations'] ?? m['Recommendations']),
+    architectureAnalysis: normalizeArchitectureAnalysis(m['architectureAnalysis'] ?? m['ArchitectureAnalysis']),
+    securityIssues: asStringArray(m['securityIssues'] ?? m['SecurityIssues']),
+    performanceIssues: asStringArray(m['performanceIssues'] ?? m['PerformanceIssues']),
+    structureRating: asNumber(m['structureRating'] ?? m['StructureRating']),
+    overallRating: asNumber(m['overallRating'] ?? m['OverallRating']),
+    summary: String(m['summary'] ?? m['Summary'] ?? ''),
   };
 }
 
@@ -128,19 +129,23 @@ export function parseAiAnalysisResponse(raw: unknown): AiAnalysisResponse | null
   if (!raw || typeof raw !== 'object') return null;
   const data = raw as Record<string, unknown>;
 
-  if (typeof data['projectName'] !== 'string') return null;
-  if (typeof data['overallScore'] !== 'number') return null;
-  if (!Array.isArray(data['modules'])) return null;
+  const projectName = data['projectName'] ?? data['ProjectName'];
+  const overallScore = data['overallScore'] ?? data['OverallScore'];
+  const modulesRaw = data['modules'] ?? data['Modules'];
 
-  const modules = data['modules']
+  if (typeof projectName !== 'string') return null;
+  if (typeof overallScore !== 'number') return null;
+  if (!Array.isArray(modulesRaw)) return null;
+
+  const modules = modulesRaw
     .map((item) => normalizeAnalysisModule(item))
     .filter((item): item is AnalysisModule => item !== null);
 
   if (modules.length === 0) return null;
 
   return {
-    projectName: data['projectName'],
-    overallScore: data['overallScore'],
+    projectName,
+    overallScore,
     modules,
   };
 }

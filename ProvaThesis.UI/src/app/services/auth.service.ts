@@ -1,52 +1,43 @@
-import { Injectable } from '@angular/core';
-import { User } from '../models/user.model';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, throwError, timeout } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { AuthResponse, User } from '../models/user.model';
+import { apiErrorMessage } from './api-error';
+
+interface StoredSession {
+  accessToken: string;
+  expiresAt: string;
+  user: User;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly storageKey = 'thesis_user_v2';
+  private readonly http = inject(HttpClient);
+  private readonly storageKey = 'thesis_auth_v1';
+  private readonly apiUrl = `${environment.apiBaseUrl}/auth`;
+  private readonly requestTimeoutMs = 20_000;
 
-  login(email: string, password: string): boolean {
-    if (!email || !password) {
-      return false;
-    }
-
-    const existing = this.getCurrentUser();
-    const now = new Date().toISOString();
-
-    const user: User = {
-      id: existing?.id ?? '1',
-      fullName: existing?.fullName ?? email.split('@')[0],
-      email: email,
-      passwordHash: this.simpleHash(password),
-      role: existing?.role ?? 'User',
-      createdAt: existing?.createdAt ?? now,
-      lastLoginAt: now,
-    };
-
-    localStorage.setItem(this.storageKey, JSON.stringify(user));
-    return true;
+  login(email: string, password: string): Observable<User> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, { email, password })
+      .pipe(
+        timeout(this.requestTimeoutMs),
+        map((response) => this.persistSession(response)),
+        catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to sign in.'))),
+      );
   }
 
-  register(fullName: string, email: string, password: string): boolean {
-    if (!fullName || !email || !password) {
-      return false;
-    }
-
-    const now = new Date().toISOString();
-    const user: User = {
-      id: Date.now().toString(),
-      fullName: fullName,
-      email: email,
-      passwordHash: this.simpleHash(password),
-      role: 'User',
-      createdAt: now,
-      lastLoginAt: now,
-    };
-
-    localStorage.setItem(this.storageKey, JSON.stringify(user));
-    return true;
+  register(fullName: string, email: string, password: string): Observable<User> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/register`, { fullName, email, password })
+      .pipe(
+        timeout(this.requestTimeoutMs),
+        map((response) => this.persistSession(response)),
+        catchError((error) => throwError(() => apiErrorMessage(error, 'Unable to create account.'))),
+      );
   }
 
   logout(): void {
@@ -54,23 +45,60 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!localStorage.getItem(this.storageKey);
+    const session = this.readSession();
+    if (!session?.accessToken) {
+      return false;
+    }
+
+    if (session.expiresAt && new Date(session.expiresAt).getTime() <= Date.now()) {
+      this.logout();
+      return false;
+    }
+
+    return true;
   }
 
   getCurrentUser(): User | null {
-    const data = localStorage.getItem(this.storageKey);
-    if (!data) {
+    return this.isLoggedIn() ? (this.readSession()?.user ?? null) : null;
+  }
+
+  getAccessToken(): string | null {
+    if (!this.isLoggedIn()) {
+      return null;
+    }
+    return this.readSession()?.accessToken ?? null;
+  }
+
+  private persistSession(response: AuthResponse): User {
+    const user: User = {
+      id: String(response.user.id),
+      fullName: response.user.fullName,
+      email: response.user.email,
+      role: response.user.role,
+      createdAt: response.user.createdAt,
+      lastLoginAt: response.user.lastLoginAt,
+    };
+
+    const session: StoredSession = {
+      accessToken: response.accessToken,
+      expiresAt: response.expiresAt,
+      user,
+    };
+    localStorage.setItem(this.storageKey, JSON.stringify(session));
+    return user;
+  }
+
+  private readSession(): StoredSession | null {
+    const raw = localStorage.getItem(this.storageKey);
+    if (!raw) {
       return null;
     }
 
-    const parsed = JSON.parse(data) as User & { name?: string };
-    if (parsed.name && !parsed.fullName) {
-      parsed.fullName = parsed.name;
+    try {
+      return JSON.parse(raw) as StoredSession;
+    } catch {
+      localStorage.removeItem(this.storageKey);
+      return null;
     }
-    return parsed as User;
-  }
-
-  private simpleHash(value: string): string {
-    return 'hash_' + value.length + '_' + value.charCodeAt(0);
   }
 }

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProvaThesis.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+10410a07d1ffbf3b3d4228f52e04867ac2db70b4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+12888ffccf6f89a740cc2b2355f5a144cfde9db3")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProvaThesis.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProvaThesis.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
