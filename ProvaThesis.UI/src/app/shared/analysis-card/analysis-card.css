@@ -27,6 +27,10 @@
   flex-shrink: 0;
 }
 
+[data-theme='dark'] .analysis-icon {
+  color: var(--bg);
+}
+
 .analysis-heading {
   flex: 1;
   min-width: 180px;

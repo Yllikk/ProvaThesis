@@ -1,33 +1,208 @@
 .create-header {
-  margin-bottom: 20px;
+  max-width: none;
+  margin-bottom: 26px;
+}
+
+.create-header .page-subtitle {
+  max-width: 64ch;
+}
+
+.page-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .create-form {
-  max-width: 720px;
+  width: 100%;
+  max-width: none;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-elevated);
+}
+
+.form-card-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form-card-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.form-card-step {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.create-form > .card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  column-gap: 24px;
+  padding: 32px clamp(28px, 4vw, 56px) 36px;
+}
+
+.create-form .form-group {
+  margin-bottom: 22px;
+}
+
+.project-fields {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-fields .form-group {
+  margin-bottom: 22px;
+}
+
+.create-form.is-edit .project-fields {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+  column-gap: 24px;
+}
+
+.create-form.is-edit .project-fields .form-group:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.create-form.is-edit .project-fields .form-group:nth-child(2) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.create-form.is-edit .project-fields .form-group:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.create-form > .card-body > .form-error,
+.create-form > .card-body > .form-actions {
+  grid-column: 1 / -1;
+}
+
+.optional-label {
+  margin-left: 5px;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.create-form .form-input {
+  background: var(--bg-inset);
+}
+
+.create-form textarea.form-input {
+  min-height: 116px;
 }
 
 .upload-block {
-  margin-top: 8px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-light);
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-inset) 70%, var(--bg-elevated));
 }
 
-.file-drop-links {
-  margin: 10px 0 0;
+.upload-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.upload-heading .form-label {
+  margin-bottom: 0;
+}
+
+.upload-heading .form-hint {
+  margin-top: 5px;
+}
+
+.upload-format {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.create-form .file-drop {
+  min-height: 224px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--upload-bg);
+}
+
+.create-form .file-drop-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.create-form .file-drop-title {
+  margin-bottom: 4px;
+  font-size: 0.9375rem;
+}
+
+.file-drop-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
 }
 
 .link-btn {
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
   color: var(--accent);
+  font-size: inherit;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -37,31 +212,79 @@
   color: var(--accent-hover);
 }
 
-.link-sep {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
 .file-summary {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   margin-top: 12px;
-  font-size: 0.8125rem;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
   color: var(--text-secondary);
+  font-size: 0.8125rem;
 }
 
-.file-summary strong {
-  color: var(--text);
+.file-summary-type {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.file-summary .file-row-name {
+  flex: 1;
+}
+
+.form-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--danger-bg);
 }
 
 .form-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 26px;
+  padding-top: 22px;
   border-top: 1px solid var(--border-light);
+}
+
+.create-form:not(.is-edit) .form-actions,
+.create-form:not(.is-edit) .form-error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 820px) {
+  .create-form > .card-body {
+    grid-template-columns: 1fr;
+  }
+
+  .create-form > .card-body > .form-group,
+  .project-fields,
+  .create-form > .card-body > .upload-block,
+  .create-form > .card-body > .form-error,
+  .create-form > .card-body > .form-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .project-fields,
+  .create-form.is-edit .project-fields {
+    display: block;
+  }
+
+  .upload-block {
+    margin-top: 4px;
+  }
+}
+
+.form-actions .btn {
+  min-width: 132px;
 }
 
 @media (max-width: 640px) {
@@ -69,9 +292,45 @@
     max-width: 100%;
   }
 
+  .form-card-header,
+  .create-form > .card-body {
+    padding: 20px 18px;
+  }
+
+  .create-form > .card-body {
+    display: block;
+  }
+
+  .create-form > .card-body > .form-group,
+  .create-form > .card-body > .upload-block,
+  .create-form > .card-body > .form-error,
+  .create-form > .card-body > .form-actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .upload-block {
+    margin-top: 24px;
+  }
+
+  .upload-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .create-form .file-drop {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
   .file-summary {
+    align-items: flex-start;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .file-summary .file-row-name {
+    flex-basis: calc(100% - 70px);
   }
 
   .form-actions {
@@ -83,4 +342,3 @@
     width: 100%;
   }
 }
-

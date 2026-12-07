@@ -1,12 +1,13 @@
 .layout {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
 .main-area {
   flex: 1;
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
+  width: 100%;
+  min-height: calc(100vh - 84px);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -14,8 +15,71 @@
 
 .content {
   flex: 1;
-  padding: 24px 28px 40px;
+  padding: 32px clamp(24px, 4vw, 56px) 48px;
   width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.app-footer {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px clamp(24px, 4vw, 56px) 28px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--text-muted);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--hero-gradient);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 12px var(--accent-glow);
+}
+
+.footer-brand-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+[data-theme='dark'] .footer-brand-icon {
+  color: var(--bg);
+}
+
+.footer-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.footer-brand-copy strong {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
+.footer-brand-copy small,
+.footer-note {
+  font-size: 0.6875rem;
+}
+
+.footer-brand-copy small {
+  color: var(--text-muted);
 }
 
 .overlay {
@@ -24,17 +88,25 @@
 
 @media (max-width: 1024px) {
   .content {
-    padding: 20px 20px 36px;
+    padding: 28px 24px 40px;
   }
 }
 
 @media (max-width: 768px) {
   .main-area {
-    margin-left: 0;
+    width: 100%;
+    min-height: 100vh;
   }
 
   .content {
-    padding: 16px 14px 28px;
+    padding: 20px 16px 32px;
+  }
+
+  .app-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px 16px 24px;
+    gap: 8px;
   }
 
   .overlay {

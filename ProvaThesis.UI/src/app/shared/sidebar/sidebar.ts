@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -8,27 +8,14 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
-export class Sidebar implements OnInit {
+export class Sidebar {
   @Input() isOpen = false;
   @Output() navigate = new EventEmitter<void>();
-
-  userName = 'User';
-  userEmail = '';
-  userInitial = 'U';
 
   constructor(
     private authService: AuthService,
     private router: Router,
   ) {}
-
-  ngOnInit(): void {
-    const user = this.authService.getCurrentUser();
-    if (user) {
-      this.userName = user.fullName;
-      this.userEmail = user.email;
-      this.userInitial = user.fullName.charAt(0).toUpperCase();
-    }
-  }
 
   logout(): void {
     this.authService.logout();

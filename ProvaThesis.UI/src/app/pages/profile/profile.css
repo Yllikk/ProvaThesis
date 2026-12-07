@@ -2,18 +2,19 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  margin-bottom: 32px;
-  padding: 24px;
+  margin-bottom: 28px;
+  padding: 26px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
 .profile-avatar {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--hero-gradient);
   color: white;
   display: flex;
   align-items: center;
@@ -21,6 +22,7 @@
   font-size: 1.375rem;
   font-weight: 700;
   flex-shrink: 0;
+  box-shadow: 0 8px 18px var(--accent-glow);
 }
 
 .profile-name {

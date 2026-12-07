@@ -58,6 +58,6 @@
 .score-card.orange .score-value { color: var(--text); }
 .score-card.orange .progress-fill { background: var(--warning); }
 
-.score-card.purple .score-icon-wrap { background: #f3e8ff; color: #7c3aed; }
+.score-card.purple .score-icon-wrap { background: var(--accent-light); color: var(--accent); }
 .score-card.purple .score-value { color: var(--text); }
-.score-card.purple .progress-fill { background: #7c3aed; }
+.score-card.purple .progress-fill { background: var(--accent); }

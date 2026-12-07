@@ -3,12 +3,27 @@
     <div class="overlay" (click)="setSidebarOpen(false)"></div>
   }
 
+  <app-navbar (menuClick)="toggleSidebar()" />
   <app-sidebar [isOpen]="sidebarOpen" (navigate)="setSidebarOpen(false)" />
 
   <div class="main-area">
-    <app-navbar (menuClick)="toggleSidebar()" />
     <main class="content">
       <router-outlet />
     </main>
+
+    <footer class="app-footer">
+      <div class="footer-brand">
+        <span class="footer-brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+          </svg>
+        </span>
+        <span class="footer-brand-copy">
+          <strong>CodeReview</strong>
+          <small>Thesis · AI Analysis</small>
+        </span>
+      </div>
+      <span class="footer-note">Structured feedback for better code</span>
+    </footer>
   </div>
 </div>

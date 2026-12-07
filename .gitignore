@@ -1,22 +1,26 @@
 
-# Visual Studio
+# Visual Studio / IDE state
 .vs/
 **/.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
 
-# Build output
+# .NET build output
 **/bin/
 **/obj/
 
 # Node / Angular
 **/node_modules/
 **/dist/
+.angular/
 
-# Environment / secrets
+# Local data and environment / secrets
+ProvaThesis.API/ProvaThesis.API/Data/Projects/
 **/appsettings-secrets.json
 **/appsettings.*.local.json
 .env
 .env.*
-
-# IDE files
-.vscode/
-.idea/

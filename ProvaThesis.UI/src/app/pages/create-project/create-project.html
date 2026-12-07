@@ -1,12 +1,13 @@
 <a routerLink="/projects" class="back-link">← Projects</a>
 
 <header class="create-header">
+  <span class="page-kicker">Projects</span>
   <h1 class="page-title">{{ isEditMode ? 'Edit project' : 'New project' }}</h1>
   <p class="page-subtitle">
     {{
       isEditMode
-        ? 'Update project details. Re-upload a new archive from the projects page if you need to replace source files.'
-        : 'Name your project and upload a .zip or .rar archive. The API indexes .cs, .java, and .ts source files.'
+        ? 'Update the project details below. Your existing source files and review history stay unchanged.'
+        : 'Add a project name, a little context, and the source archive you want to review.'
     }}
   </p>
 </header>
@@ -16,46 +17,61 @@
     <div class="empty-state"><p>Loading project…</p></div>
   </div>
 } @else {
-  <form class="create-form card card-static" (submit)="onSubmit($event)">
+  <form class="create-form card card-static" [class.is-edit]="isEditMode" (submit)="onSubmit($event)">
+    <div class="form-card-header">
+      <div>
+        <span class="form-card-kicker">{{ isEditMode ? 'Project details' : 'Project setup' }}</span>
+        <h2>{{ isEditMode ? 'Update your project' : 'Create a project' }}</h2>
+      </div>
+      <span class="form-card-step">{{ isEditMode ? 'EDIT' : 'NEW' }}</span>
+    </div>
+
     <div class="card-body">
-      <div class="form-group">
-        <label class="form-label" for="name">Project name</label>
-        <input
-          id="name"
-          type="text"
-          class="form-input"
-          placeholder="e.g. Student Management System"
-          [(ngModel)]="name"
-          name="name"
-        />
-      </div>
+      <div class="project-fields">
+        <div class="form-group">
+          <label class="form-label" for="name">Project name</label>
+          <input
+            id="name"
+            type="text"
+            class="form-input"
+            placeholder="e.g. Student Management System"
+            [(ngModel)]="name"
+            name="name"
+          />
+        </div>
 
-      <div class="form-group">
-        <label class="form-label" for="description">Description</label>
-        <textarea
-          id="description"
-          class="form-input"
-          rows="3"
-          placeholder="What does this project do?"
-          [(ngModel)]="description"
-          name="description"
-        ></textarea>
-      </div>
+        <div class="form-group">
+          <label class="form-label" for="description">Description <span class="optional-label">Optional</span></label>
+          <textarea
+            id="description"
+            class="form-input"
+            rows="4"
+            placeholder="What does this project do?"
+            [(ngModel)]="description"
+            name="description"
+          ></textarea>
+        </div>
 
-      <div class="form-group">
-        <label class="form-label" for="language">Primary language</label>
-        <select id="language" class="form-input" [(ngModel)]="language" name="language">
-          <option value="C#">C#</option>
-          <option value="Java">Java</option>
-          <option value="TypeScript">TypeScript</option>
-          <option value="Other">Other</option>
-        </select>
+        <div class="form-group">
+          <label class="form-label" for="language">Primary language</label>
+          <select id="language" class="form-input" [(ngModel)]="language" name="language">
+            <option value="C#">C#</option>
+            <option value="Java">Java</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
       </div>
 
       @if (!isEditMode) {
         <div class="form-group upload-block">
-          <label class="form-label">Project archive</label>
-          <p class="form-hint">Upload a single .zip or .rar file containing your source code.</p>
+          <div class="upload-heading">
+            <div>
+              <label class="form-label">Project archive</label>
+              <p class="form-hint">One .zip or .rar file containing the source code.</p>
+            </div>
+            <span class="upload-format">ZIP / RAR</span>
+          </div>
 
           <div
             class="file-drop"
@@ -70,10 +86,10 @@
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
               </svg>
             </div>
-            <p class="file-drop-title">Drop .zip / .rar here</p>
-            <p class="file-drop-links">
-              <button type="button" class="link-btn" (click)="openFilePicker($event)">Browse archive</button>
-            </p>
+            <div>
+              <p class="file-drop-title">Drop your archive here</p>
+              <p class="file-drop-hint">or <button type="button" class="link-btn" (click)="openFilePicker($event)">browse from your device</button></p>
+            </div>
             <input
               #fileInput
               type="file"
@@ -85,6 +101,7 @@
 
           @if (selectedArchive) {
             <div class="file-summary">
+              <span class="file-summary-type">ARCHIVE</span>
               <span class="file-row-name" [title]="selectedArchive.name">{{ selectedArchive.name }}</span>
               <span>{{ formatSize(selectedArchive.size) }}</span>
               <button type="button" class="link-btn" (click)="clearArchive()">Remove</button>
